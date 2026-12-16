@@ -1,24 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">VOICEVOX WEAR</string>
+    <string name="app_name" translatable="false">VOICEVOX WEAR</string>
     <string name="tts_engine_label">VOICEVOX 手表</string>
     <string name="settings_title">设置</string>
     <string name="voices_title">音源</string>
-
     <string name="speak">说话</string>
     <string name="speak_stop">停</string>
     <string name="input_text">输入文字</string>
     <string name="recent">最近说的</string>
     <string name="settings">设置</string>
-
     <string name="style">音色</string>
     <string name="speed">语速</string>
     <string name="pitch">音调</string>
     <string name="intonation">抑扬</string>
     <string name="zh_to_ja">中文转假名（跨语种）</string>
+    <string name="zh_to_ja_hint">中文按普通话音节转成片假名；关掉就按日语汉字音读</string>
+    <string name="appearance">外观</string>
+    <string name="theme_mode">深色模式</string>
+    <string name="theme_auto">跟随系统</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
+    <string name="dynamic_color">自动取色</string>
+    <string name="dynamic_color_hint">跟随表盘壁纸取主题色（Android 12 及以上）</string>
+    <string name="screen_shape">屏幕形状</string>
+    <string name="shape_auto">自动识别</string>
+    <string name="shape_round">圆形</string>
+    <string name="shape_square">方形</string>
+    <string name="chin_padding">下巴留白</string>
+    <string name="chin_padding_hint">圆形屏底部被切平的那块额外留白</string>
+    <string name="language">语言</string>
+    <string name="lang_system">跟随系统</string>
+    <string name="lang_zh">简体中文</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ja">日本語</string>
     <string name="voicebank">音源管理</string>
     <string name="about">关于</string>
-
     <string name="preparing">正在准备引擎…</string>
     <string name="ready">引擎就绪</string>
     <string name="say_something">先说点什么吧</string>
@@ -27,4 +43,31 @@
     <string name="installed">已安装</string>
     <string name="builtin">内置</string>
     <string name="delete">删除</string>
+    <string name="ok">好</string>
+    <string name="cancel">取消</string>
+    <string name="ui_load_failed">界面加载失败</string>
+    <string name="speak_to">ずんだもんに読ませる</string>
+    <string name="unknown_error">未知错误</string>
+    <string name="synth_failed">合成失败：%1$s</string>
+    <string name="engine_error">引擎异常：%1$s</string>
+    <string name="no_history">还没有说过话</string>
+    <string name="last_one">上一次</string>
+    <string name="engine_preparing_short">引擎还在准备</string>
+    <string name="voices_not_ready">音源还没载入完</string>
+    <string name="installed_count">已安装 %1$d 个</string>
+    <string name="builtin_locked">内置音源不能删（就是它让手表开箱能说话）</string>
+    <string name="delete_confirm">删掉 %1$s 的音源包？之后再下载要重新下 60MB 左右。</string>
+    <string name="downloadable">可下载（VOICEVOX %1$s）</string>
+    <string name="loading_list">正在读取列表…</string>
+    <string name="all_installed">全部都装好了</string>
+    <string name="read_failed">读取失败：%1$s（手表需要联网）</string>
+    <string name="engine_dir_missing">引擎目录还没准备好</string>
+    <string name="downloading">下载 %1$s</string>
+    <string name="downloading_percent">下载 %1$s · %2$d%%</string>
+    <string name="loading_model">装载 %1$s…</string>
+    <string name="model_load_failed">包下载了但装不进引擎，已删掉</string>
+    <string name="download_failed">下载失败：%1$s</string>
+    <string name="deleted">已删除</string>
+    <string name="voice_pack">音源包 %1$s</string>
+    <string name="summary_voices">已装 %1$.1f MB · %2$d 个音源包</string>
 </resources>

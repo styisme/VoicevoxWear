@@ -17,6 +17,7 @@ import org.uikit.UikitFullConfirmActivity
 import org.uikit.UikitListItem
 import org.uikit.UikitProgressBar
 import org.uikit.UikitUi
+import org.uikit.WearHardwareUtils
 import java.io.File
 
 /**
@@ -26,7 +27,7 @@ import java.io.File
  * voicevox_vvm 的 release 里，一个个 60MB 上下，手表上只按需下。
  * 下载完直接热装载进正在跑的合成器，不用重启应用。
  */
-class VoicesActivity : Activity() {
+class VoicesActivity : BaseActivity() {
 
     private companion object {
         const val REQ_DELETE = 21
@@ -52,6 +53,7 @@ class VoicesActivity : Activity() {
         scroll.addView(column)
         setContentView(scroll)
         UikitUi.applyRoundPadding(this, column)
+        WearHardwareUtils.bindRotaryEncoder(scroll)
 
         statusView = TextView(this).apply {
             textSize = 11f
@@ -79,7 +81,7 @@ class VoicesActivity : Activity() {
             ?.sortedBy { it.name }
             .orEmpty()
 
-        addSection("已安装 ${models.size} 个")
+        addSection(getString(R.string.installed_count, models.size))
         models.forEach { file ->
             val builtin = file.name in Engine.builtinModelNames()
             val characters = charactersOf(file)
@@ -89,7 +91,7 @@ class VoicesActivity : Activity() {
                 "%s · %s".format(sizeText(file), if (builtin) getString(R.string.builtin) else getString(R.string.installed)),
             )
             if (builtin) {
-                row.setOnClickListener { toast("内置音源不能删（就是它让手表开箱能说话）") }
+                row.setOnClickListener { toast(getString(R.string.builtin_locked)) }
             } else {
                 row.setArrow()
                 row.setOnClickListener {
@@ -97,7 +99,7 @@ class VoicesActivity : Activity() {
                     UikitFullConfirmActivity.show(
                         this,
                         getString(R.string.delete),
-                        "删掉 ${characters.ifEmpty { file.name }} 的音源包？之后再下载要重新下 60MB 左右。",
+                        getString(R.string.delete_confirm, characters.ifEmpty { file.name }),
                         REQ_DELETE,
                     )
                 }
@@ -105,19 +107,19 @@ class VoicesActivity : Activity() {
             column.addView(row)
         }
 
-        addSection("可下载（VOICEVOX ${VoicebankRepo.VVM_VERSION}）")
+        addSection(getString(R.string.downloadable, VoicebankRepo.VVM_VERSION))
         if (remote.isEmpty()) {
-            column.addView(hint("正在读取列表…"))
+            column.addView(hint(getString(R.string.loading_list)))
             return
         }
         val installedNames = models.map { it.name }.toSet()
         val pending = remote.filter { it.name !in installedNames }
         if (pending.isEmpty()) {
-            column.addView(hint("全部都装好了"))
+            column.addView(hint(getString(R.string.all_installed)))
             return
         }
         pending.forEach { asset ->
-            val row = UikitListItem(this, "音源包 ${asset.name.removeSuffix(".vvm")}", asset.sizeText)
+            val row = UikitListItem(this, getString(R.string.voice_pack, asset.name.removeSuffix(".vvm")), asset.sizeText)
             row.setArrow()
             row.setOnClickListener { startDownload(asset) }
             column.addView(row)
@@ -132,7 +134,7 @@ class VoicesActivity : Activity() {
                     remote = it
                     build()
                 }.onFailure {
-                    column.addView(hint("读取失败：${it.message}（手表需要联网）"))
+                    column.addView(hint(getString(R.string.read_failed, it.message)))
                 }
                 if (remote.isNotEmpty()) build()
             }
@@ -142,13 +144,13 @@ class VoicesActivity : Activity() {
     private fun startDownload(asset: VoicebankRepo.Asset) {
         if (busy) return
         val dir = Engine.modelsDir() ?: run {
-            toast("引擎目录还没准备好")
+            toast(getString(R.string.engine_dir_missing))
             return
         }
         busy = true
         statusView.visibility = View.VISIBLE
         progressView.visibility = View.VISIBLE
-        statusView.text = "下载 ${asset.name}"
+        statusView.text = getString(R.string.downloading, asset.name)
 
         Thread {
             val dest = File(dir, asset.name)
@@ -156,10 +158,10 @@ class VoicesActivity : Activity() {
                 VoicebankRepo.download(asset, dest) { percent ->
                     ui.post {
                         progressView.setProgress(percent / 100f)
-                        statusView.text = "下载 ${asset.name} · $percent%"
+                        statusView.text = getString(R.string.downloading_percent, asset.name, percent)
                     }
                 }
-                ui.post { statusView.text = "装载 ${asset.name}…" }
+                ui.post { statusView.text = getString(R.string.loading_model, asset.name) }
                 Engine.loadModel(dest)
             }
             ui.post {
@@ -167,10 +169,10 @@ class VoicesActivity : Activity() {
                 progressView.visibility = View.GONE
                 statusView.visibility = View.GONE
                 result.onSuccess { loaded ->
-                    if (!loaded) toast("包下载了但装不进引擎，已删掉")
+                    if (!loaded) toast(getString(R.string.model_load_failed))
                     if (!loaded) dest.delete()
                 }.onFailure {
-                    toast("下载失败：${it.message}")
+                    toast(getString(R.string.download_failed, it.message))
                     dest.delete()
                 }
                 build()
@@ -185,7 +187,7 @@ class VoicesActivity : Activity() {
                 Thread {
                     Engine.removeModel(file)
                     ui.post {
-                        toast("已删除")
+                        toast(getString(R.string.deleted))
                         build()
                     }
                 }.start()

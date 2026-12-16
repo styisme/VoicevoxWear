@@ -1,10 +1,17 @@
 package com.styisme.voicevoxwear
 
 import android.app.Application
+import android.content.Context
+import com.styisme.voicevoxwear.ui.Locales
 import com.styisme.voicevoxwear.zh.ZhJa
 import org.uikit.UikitConfig
 
 class WearApp : Application() {
+
+    /** 换了语言之后 Service、Toast、通知里的文案也要跟着换。 */
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(Locales.wrap(base))
+    }
 
     override fun onCreate() {
         super.onCreate()

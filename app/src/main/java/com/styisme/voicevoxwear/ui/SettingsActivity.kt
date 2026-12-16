@@ -12,22 +12,27 @@ import android.widget.Toast
 import com.styisme.voicevoxwear.R
 import com.styisme.voicevoxwear.engine.Engine
 import com.styisme.voicevoxwear.engine.Prefs
+import org.uikit.UikitConfig
 import org.uikit.UikitFullTextActivity
 import org.uikit.UikitListItem
 import org.uikit.UikitPickerActivity
 import org.uikit.UikitSlider
 import org.uikit.UikitTheme
 import org.uikit.UikitUi
+import org.uikit.WearHardwareUtils
 import kotlin.math.roundToInt
 
 /**
  * 设置页：音色、三个合成参数、音源管理、关于。
  * 全部用 uikit 的行（UikitListItem）+ 滑条（UikitSlider）现拼，不写 XML。
  */
-class SettingsActivity : Activity() {
+class SettingsActivity : BaseActivity() {
 
     private companion object {
         const val REQ_STYLE = 11
+        const val REQ_THEME = 12
+        const val REQ_SHAPE = 13
+        const val REQ_LANG = 14
     }
 
     private lateinit var prefs: Prefs
@@ -47,6 +52,7 @@ class SettingsActivity : Activity() {
         scroll.addView(column)
         setContentView(scroll)
         UikitUi.applyRoundPadding(this, column)
+        WearHardwareUtils.bindRotaryEncoder(scroll)
 
         build()
     }
@@ -62,11 +68,11 @@ class SettingsActivity : Activity() {
 
         // ---- 音色 ----
         val current = styles.firstOrNull { it.styleId == prefs.styleId }
-        val styleRow = UikitListItem(this, getString(R.string.style), current?.label ?: "引擎还在准备")
+        val styleRow = UikitListItem(this, getString(R.string.style), current?.label ?: getString(R.string.engine_preparing_short))
         styleRow.setArrow()
         styleRow.setOnClickListener {
             if (styles.isEmpty()) {
-                toast("音源还没载入完")
+                toast(getString(R.string.voices_not_ready))
                 return@setOnClickListener
             }
             UikitPickerActivity.show(
@@ -103,10 +109,85 @@ class SettingsActivity : Activity() {
         val zhRow = UikitListItem(
             this,
             getString(R.string.zh_to_ja),
-            "中文按普通话音节转片假名；关掉就按日语汉字音读",
+            getString(R.string.zh_to_ja_hint),
         )
         zhRow.setSwitch(prefs.zhToJa) { _, checked -> prefs.zhToJa = checked }
         column.addView(zhRow)
+
+        // ---- 外观 ----
+        addLabel(getString(R.string.appearance))
+
+        val themeRow = UikitListItem(this, getString(R.string.theme_mode), themeLabel())
+        themeRow.setArrow()
+        themeRow.setOnClickListener {
+            UikitPickerActivity.show(
+                this,
+                getString(R.string.theme_mode),
+                arrayOf(
+                    getString(R.string.theme_auto),
+                    getString(R.string.theme_light),
+                    getString(R.string.theme_dark),
+                ),
+                REQ_THEME,
+            )
+        }
+        column.addView(themeRow)
+
+        val dynamicRow = UikitListItem(
+            this,
+            getString(R.string.dynamic_color),
+            getString(R.string.dynamic_color_hint),
+        )
+        dynamicRow.setSwitch(UikitConfig.isDynamicColorEnabled(this)) { _, checked ->
+            UikitConfig.setDynamicColorEnabled(this, checked)
+            recreate()
+        }
+        column.addView(dynamicRow)
+
+        val shapeRow = UikitListItem(this, getString(R.string.screen_shape), shapeLabel())
+        shapeRow.setArrow()
+        shapeRow.setOnClickListener {
+            UikitPickerActivity.show(
+                this,
+                getString(R.string.screen_shape),
+                arrayOf(
+                    getString(R.string.shape_auto),
+                    getString(R.string.shape_round),
+                    getString(R.string.shape_square),
+                ),
+                REQ_SHAPE,
+            )
+        }
+        column.addView(shapeRow)
+
+        val chinRow = UikitListItem(
+            this,
+            getString(R.string.chin_padding),
+            getString(R.string.chin_padding_hint),
+        )
+        chinRow.setSwitch(UikitConfig.isChinPaddingEnabled(this)) { _, checked ->
+            UikitConfig.setChinPaddingEnabled(this, checked)
+            recreate()
+        }
+        column.addView(chinRow)
+
+        // ---- 语言 ----
+        val langRow = UikitListItem(this, getString(R.string.language), langLabel())
+        langRow.setArrow()
+        langRow.setOnClickListener {
+            UikitPickerActivity.show(
+                this,
+                getString(R.string.language),
+                arrayOf(
+                    getString(R.string.lang_system),
+                    getString(R.string.lang_zh),
+                    getString(R.string.lang_en),
+                    getString(R.string.lang_ja),
+                ),
+                REQ_LANG,
+            )
+        }
+        column.addView(langRow)
 
         // ---- 音源管理 ----
         val voicesRow = UikitListItem(this, getString(R.string.voicebank), installedSummary())
@@ -118,18 +199,43 @@ class SettingsActivity : Activity() {
         val aboutRow = UikitListItem(this, getString(R.string.about), "VOICEVOX CORE 0.17.1")
         aboutRow.setArrow()
         aboutRow.setOnClickListener {
-            UikitFullTextActivity.show(this, getString(R.string.about), aboutText(), "好", true, 0)
+            UikitFullTextActivity.show(this, getString(R.string.about), aboutText(), getString(R.string.ok), true, 0)
         }
         column.addView(aboutRow)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == REQ_STYLE && resultCode == RESULT_OK && data != null) {
-            val index = data.getIntExtra(UikitPickerActivity.EXTRA_RESULT_INDEX, -1)
-            styles.getOrNull(index)?.let {
+        if (resultCode != RESULT_OK || data == null) return
+        val index = data.getIntExtra(UikitPickerActivity.EXTRA_RESULT_INDEX, -1)
+        when (requestCode) {
+            REQ_STYLE -> styles.getOrNull(index)?.let {
                 prefs.styleId = it.styleId
                 build()
+            }
+            REQ_THEME -> {
+                val mode = when (index) {
+                    1 -> UikitConfig.THEME_LIGHT
+                    2 -> UikitConfig.THEME_DARK
+                    else -> UikitConfig.THEME_AUTO
+                }
+                UikitConfig.setThemeMode(this, mode)
+                recreate()
+            }
+            REQ_SHAPE -> {
+                UikitConfig.setScreenShape(this, index.coerceIn(0, 2))
+                recreate()
+            }
+            REQ_LANG -> {
+                val lang = when (index) {
+                    1 -> Locales.ZH
+                    2 -> Locales.EN
+                    3 -> Locales.JA
+                    else -> Locales.SYSTEM
+                }
+                UikitConfig.setAppLang(this, lang)
+                // 语言换了要整页重建，AttachBaseContext 才会拿到新的 Configuration
+                recreate()
             }
         }
     }
@@ -139,7 +245,26 @@ class SettingsActivity : Activity() {
     private fun installedSummary(): String {
         val files = Engine.modelsDir()?.listFiles { f -> f.extension.equals("vvm", true) }.orEmpty()
         val mb = files.sumOf { it.length() } / 1024.0 / 1024.0
-        return "%.1f MB / %d 个音源包".format(mb, files.size)
+        return getString(R.string.summary_voices, mb, files.size)
+    }
+
+    private fun themeLabel(): String = when (UikitConfig.getThemeMode(this)) {
+        UikitConfig.THEME_LIGHT -> getString(R.string.theme_light)
+        UikitConfig.THEME_DARK -> getString(R.string.theme_dark)
+        else -> getString(R.string.theme_auto)
+    }
+
+    private fun shapeLabel(): String = when (UikitConfig.getScreenShape(this)) {
+        UikitConfig.SHAPE_ROUND -> getString(R.string.shape_round)
+        UikitConfig.SHAPE_SQUARE -> getString(R.string.shape_square)
+        else -> getString(R.string.shape_auto)
+    }
+
+    private fun langLabel(): String = when (UikitConfig.getAppLang(this)) {
+        Locales.ZH -> getString(R.string.lang_zh)
+        Locales.EN -> getString(R.string.lang_en)
+        Locales.JA -> getString(R.string.lang_ja)
+        else -> getString(R.string.lang_system)
     }
 
     private fun addLabel(text: String): TextView {
@@ -172,7 +297,7 @@ class SettingsActivity : Activity() {
     }
 
     private fun aboutText(): String = """
-        VOICEVOX 手表版 0.1.0
+        版本 ${versionName()}
 
         本地离线合成：文字 → 音素 → 波形，全程不联网（联网只为下载其它音源）。
         语音引擎：VOICEVOX CORE 0.17.1 + voicevox_onnxruntime 1.17.3
@@ -184,6 +309,10 @@ class SettingsActivity : Activity() {
 
         音源：VOICEVOX（ずんだもん ほか），使用时遵循各音源的 TERMS。
     """.trimIndent()
+
+    private fun versionName(): String = runCatching {
+        packageManager.getPackageInfo(packageName, 0).versionName
+    }.getOrNull() ?: ""
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).roundToInt()
 

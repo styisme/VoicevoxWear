@@ -24,12 +24,13 @@ import org.uikit.UikitListItemModel
 import org.uikit.UikitProgressBar
 import org.uikit.UikitTheme
 import org.uikit.UikitUi
+import org.uikit.WearHardwareUtils
 
 /**
  * 说话页。手表上只做三件事：说一句、换一句话、进设置。
  * 界面全部用 wear-uikit 的现成件（胶囊按钮 + 3D 滚轮 + 圆屏内边距），不自己造轮子。
  */
-class MainActivity : Activity() {
+class MainActivity : BaseActivity() {
 
     private companion object {
         const val REQ_INPUT = 1
@@ -62,7 +63,7 @@ class MainActivity : Activity() {
 
     private fun showFallback(error: Throwable) {
         val text = TextView(this).apply {
-            this.text = "界面加载失败\n\n${error.javaClass.simpleName}: ${error.message}"
+            this.text = getString(R.string.ui_load_failed) + "\n\n" + error.javaClass.simpleName + ": " + error.message
             setTextColor(0xFFFFDADA.toInt())
             textSize = 12f
             setPadding(24, 48, 24, 24)
@@ -76,7 +77,10 @@ class MainActivity : Activity() {
         prefs = Prefs(this)
 
         val wheel = findViewById<LinearLayout>(R.id.wheel)
-        UikitUi.setupWheelScroll(findViewById<ScrollView>(R.id.scroll), wheel)
+        val scroll = findViewById<ScrollView>(R.id.scroll)
+        UikitUi.setupWheelScroll(scroll, wheel)
+        // 旋转表冠也能滚：圆形屏幕上手指不好划，表冠是最顺的输入
+        WearHardwareUtils.bindRotaryEncoder(scroll)
         UikitUi.applyRoundPadding(this, wheel)
         UikitUi.applyEntryAnimation(this)
 
@@ -107,9 +111,9 @@ class MainActivity : Activity() {
                 this,
                 getString(R.string.input_text),
                 prefs.lastText,
-                "ずんだもんに読ませる",
+                getString(R.string.speak_to),
                 getString(R.string.speak),
-                "取消",
+                getString(R.string.cancel),
                 REQ_INPUT,
             )
         }
@@ -145,7 +149,7 @@ class MainActivity : Activity() {
             ui.post {
                 warming = false
                 if (result.isFailure) {
-                    lastError = result.exceptionOrNull()?.message ?: "未知错误"
+                    lastError = result.exceptionOrNull()?.message ?: getString(R.string.unknown_error)
                 } else {
                     // 设置里存的 style 可能来自已删掉的音源，回落一次
                     ensureStyleAvailable()
@@ -199,7 +203,7 @@ class MainActivity : Activity() {
                 }.onFailure {
                     lastError = it.message
                     refreshStatus()
-                    toast("合成失败：${it.message}")
+                    toast(getString(R.string.synth_failed, it.message))
                 }
                 updateSpeakButton()
             }
@@ -224,7 +228,7 @@ class MainActivity : Activity() {
         val head = style?.label ?: "ずんだもん"
         statusView.text = when {
             warming -> getString(R.string.preparing)
-            lastError != null -> "引擎异常：$lastError"
+            lastError != null -> getString(R.string.engine_error, lastError)
             else -> head
         }
     }
@@ -251,12 +255,12 @@ class MainActivity : Activity() {
     private fun showHistory() {
         val history = prefs.history()
         if (history.isEmpty()) {
-            toast("还没有说过话")
+            toast(getString(R.string.no_history))
             return
         }
         val items = ArrayList(
             history.mapIndexed { index, text ->
-                UikitListItemModel(text, if (index == 0) "上一次" else null)
+                UikitListItemModel(text, if (index == 0) getString(R.string.last_one) else null)
             },
         )
         UikitFullListActivity.show(this, getString(R.string.recent), items, REQ_HISTORY)
