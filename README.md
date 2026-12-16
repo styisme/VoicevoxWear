@@ -1,0 +1,93 @@
+# VoicevoxWear
+
+VOICEVOX 的 **Wear OS 手表端离线语音合成**应用。从手机版 [VoicevoxAndroid](https://github.com/styisme/VoicevoxAndroid) 把「文字 → 语音」这一条链路重新移植到圆屏手表上，界面全部站在自己的手表 UI 库 [wear-uikit](https://github.com/styisme/wear-uikit) 上。
+
+- **只说话，不唱歌**：不走 `s0.vvm`（歌声库），也不做乐谱/音高编辑。
+- **完全离线**：词典、模型、onnxruntime 都在 APK 里，推理在本机 CPU 上跑，不联网也能出声。
+- **同时是系统 TTS 引擎**：装完后在「设置 → 无障碍 → 文字转语音」里选 `VoicevoxWear`，其它 App 和通知朗读就会用它。
+
+## 现在能做什么
+
+| 功能 | 说明 |
+| --- | --- |
+| 说话 | 输入文字 → 俊达萌出声；支持长文本（按句切块边合成边放） |
+| 音色 | 默认只列 **ずんだもん** 的 4 个 TALK style：ノーマル(3)、あまあま(1)、ツンツン(7)、セクシー(5) |
+| 参数 | 语速 0.5–2.0、音调 −0.15–0.15、抑扬 0–2.0 |
+| 音源管理 | 另外 27 个音源包不内置，按需联网下载，装完即时可用、可删除 |
+| 系统 TTS | 上报 ja / zh / en 三种语言；语速、音高随系统设置联动 |
+| 最近说的 | 本地保存最近 12 条 |
+
+## 体积
+
+Release 包（arm64-v8a，实测）**87 MB**：
+
+| 内容 | 大小 |
+| --- | --- |
+| Open JTalk 词典 `sys.dic` 等 | 103 MB（压缩后约 24 MB） |
+| 内置音源 `0.vvm` | 59.3 MB |
+| `libvoicevox_onnxruntime.so` | 15.3 MB |
+| `libvoicevox_core_java_api.so` + `libc++_shared.so` | 5.4 MB |
+| 代码 / 资源 / Gson | 约 3 MB |
+
+首次启动会把词典和 `0.vvm` 从 APK 解到 `filesDir`（约 165 MB），所以设备上要留够空间；第二次启动直接复用。
+
+## 关于 32 位
+
+**当前只出 arm64-v8a（以及给模拟器的 x86_64），出不了 armeabi-v7a。** 这不是构建设置的问题：VOICEVOX 官方发布的 `voicevoxcore-android` 只有 `arm64-v8a` / `x86_64` 两套 `.so`，配套的 onnxruntime 产物也只有 `arm64` / `x64`，而 0.17.1 的模型容器又依赖 VOICEVOX 自建（未公开）的 ORT 分支才能读。完整推导和替代路线见 [docs/32bit.md](docs/32bit.md)。
+
+如果你的表是 32 位 only，先用这条命令确认：
+
+```bash
+adb shell getprop ro.product.cpu.abilist
+```
+
+## 构建
+
+```bash
+# 1) 拉资产（词典 23.6MB + 0.vvm 59.3MB + onnxruntime 15.3MB + core AAR）
+tools/fetch-assets.sh
+
+# 2) 编译（JDK 17、Android SDK 34）
+./gradlew :app:assembleRelease
+# 产物：app/build/outputs/apk/release/app-arm64-v8a-release.apk
+```
+
+这两个目录不入库，靠脚本还原：`app/src/main/assets/{dict,models,licenses}`、`app/src/main/jniLibs/`、`app/libs/*.aar`。
+
+签名走环境变量，没配就落到 debug 签名：
+
+```bash
+export NAS_KEYSTORE_PATH=/path/to/keystore.jks NAS_KEYSTORE_PASSWORD=… NAS_KEY_ALIAS=… NAS_KEY_PASSWORD=…
+```
+
+想换 ABI 组合：`./gradlew :app:assembleRelease -Pwear.abis=arm64-v8a,x86_64`（`armeabi-v7a` 需要你自备 `jniLibs/armeabi-v7a/libvoicevox_onnxruntime.so`，见 docs）。
+
+## 和手机版的差异
+
+| 项 | 手机版 | 这里 |
+| --- | --- | --- |
+| 唱歌（`s0.vvm` / 乐谱） | 有 | 不做 |
+| 中文 → 假名音素器（`ZhJa.kt`，2.7 万字表） | 有 | **没有**：中文/英文按日语汉字音读念，语言仍如实上报 ja/zh/en，避免国产朗读应用判引擎不可用 |
+| 音源 | 全部内置 | 只内置 `0.vvm`，其余联网下载 |
+| 界面 | 手机 Material | 圆屏滚动 + wear-uikit 组件（列表/滑块/确认/输入都用库里的全屏 Activity） |
+
+## 目录
+
+```
+app/                       # 应用本体
+  src/main/java/…/engine/  # Installer（资产解包）、Engine（core 封装）、Prefs
+  src/main/java/…/tts/     # 系统 TTS 引擎（Service / 兼容判定 / CHECK_TTS_DATA）
+  src/main/java/…/ui/      # 说话页、设置、音源管理
+  src/main/java/…/audio/   # WAV 解析 + AudioTrack 播放
+  src/main/java/…/net/     # 音源包下载（GitHub Release）
+uikit/                     # 从 wear-uikit vendor 进来的 UI 库（源码内联，避免 AAR 版本冲突）
+tools/fetch-assets.sh      # 资产还原
+docs/32bit.md              # 为什么出不了 arm32
+```
+
+## 第三方组件
+
+- [VOICEVOX CORE](https://github.com/VOICEVOX/voicevox_core)（LGPL-3.0）与 [voicevox_onnxruntime](https://github.com/VOICEVOX/onnxruntime-builder)：推理引擎。
+- [Open JTalk](https://github.com/r9y9/open_jtalk) 词典：日语文本分析。
+- [voicevox_vvm](https://github.com/VOICEVOX/voicevox_vvm)：音源，各自的利用规约见 `assets/licenses/`（首次构建后生成）。
+- 音源角色版权归各权利人，商用前请自行确认规约。

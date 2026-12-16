@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VOICEVOX</string>
+    <string name="tts_engine_label">VOICEVOX 手表</string>
+    <string name="settings_title">设置</string>
+    <string name="voices_title">音源</string>
+
+    <string name="speak">说话</string>
+    <string name="speak_stop">停</string>
+    <string name="input_text">输入文字</string>
+    <string name="recent">最近说的</string>
+    <string name="settings">设置</string>
+
+    <string name="style">音色</string>
+    <string name="speed">语速</string>
+    <string name="pitch">音调</string>
+    <string name="intonation">抑扬</string>
+    <string name="voicebank">音源管理</string>
+    <string name="show_builtin_others">显示内置其它角色</string>
+    <string name="about">关于</string>
+
+    <string name="preparing">正在准备引擎…</string>
+    <string name="ready">引擎就绪</string>
+    <string name="say_something">先说点什么吧</string>
+    <string name="synthesizing">合成中…</string>
+    <string name="download">下载</string>
+    <string name="installed">已安装</string>
+    <string name="builtin">内置</string>
+    <string name="delete">删除</string>
+</resources>

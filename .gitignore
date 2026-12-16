@@ -1,0 +1,22 @@
+# 构建产物
+.gradle/
+build/
+app/build/
+uikit/build/
+local.properties
+*.iml
+.idea/
+
+# 运行期二进制资产：不入库，用 tools/fetch-assets.sh 拉
+app/src/main/assets/dict/
+app/src/main/assets/models/
+app/src/main/assets/licenses/
+app/src/main/jniLibs/
+
+# 签名与密钥
+*.jks
+*.keystore
+keystore.properties
+
+# core 的 AAR 同样靠脚本拉（来自 VoicevoxAndroid 仓库）
+app/libs/*.aar

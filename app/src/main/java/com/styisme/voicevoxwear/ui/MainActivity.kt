@@ -1,0 +1,279 @@
+package com.styisme.voicevoxwear.ui
+
+import android.app.Activity
+import android.content.Intent
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.View
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import android.widget.Toast
+import com.styisme.voicevoxwear.R
+import com.styisme.voicevoxwear.audio.Player
+import com.styisme.voicevoxwear.engine.Engine
+import com.styisme.voicevoxwear.engine.Prefs
+import org.uikit.UikitButton
+import org.uikit.UikitColor
+import org.uikit.UikitFullInputActivity
+import org.uikit.UikitFullListActivity
+import org.uikit.UikitListItemModel
+import org.uikit.UikitProgressBar
+import org.uikit.UikitTheme
+import org.uikit.UikitUi
+
+/**
+ * 说话页。手表上只做三件事：说一句、换一句话、进设置。
+ * 界面全部用 wear-uikit 的现成件（胶囊按钮 + 3D 滚轮 + 圆屏内边距），不自己造轮子。
+ */
+class MainActivity : Activity() {
+
+    private companion object {
+        const val REQ_INPUT = 1
+        const val REQ_HISTORY = 2
+    }
+
+    private val ui = Handler(Looper.getMainLooper())
+    private lateinit var prefs: Prefs
+
+    private lateinit var statusView: TextView
+    private lateinit var previewView: TextView
+    private lateinit var progressView: UikitProgressBar
+    private lateinit var speakButton: UikitButton
+
+    private var warming = true
+    private var synthesizing = false
+    private var lastError: String? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        prefs = Prefs(this)
+
+        val wheel = findViewById<LinearLayout>(R.id.wheel)
+        UikitUi.setupWheelScroll(findViewById<ScrollView>(R.id.scroll), wheel)
+        UikitUi.applyRoundPadding(this, wheel)
+        UikitUi.applyEntryAnimation(this)
+
+        statusView = findViewById(R.id.status)
+        previewView = findViewById(R.id.preview)
+        progressView = findViewById(R.id.progress)
+        speakButton = findViewById(R.id.speak)
+
+        val inputButton = findViewById<UikitButton>(R.id.input)
+        val recentButton = findViewById<UikitButton>(R.id.recent)
+        val settingsButton = findViewById<UikitButton>(R.id.settings)
+        listOf(inputButton, recentButton, settingsButton).forEach { tintPill(it) }
+
+        speakButton.setOnClickListener { onSpeakClicked() }
+        inputButton.setOnClickListener {
+            UikitFullInputActivity.show(
+                this,
+                getString(R.string.input_text),
+                prefs.lastText,
+                "ずんだもんに読ませる",
+                getString(R.string.speak),
+                "取消",
+                REQ_INPUT,
+            )
+        }
+        recentButton.setOnClickListener { showHistory() }
+        settingsButton.setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
+
+        previewView.text = prefs.lastText
+        previewView.visibility = if (prefs.lastText.isBlank()) View.GONE else View.VISIBLE
+
+        warmUp()
+    }
+
+    // ------------------------------------------------------------------
+    // 引擎预热
+    // ------------------------------------------------------------------
+
+    private fun warmUp() {
+        warming = true
+        progressView.visibility = View.VISIBLE
+        updateSpeakButton()
+
+        Thread {
+            val result = runCatching {
+                Engine.ensure(this) { message, percent ->
+                    ui.post {
+                        statusView.text = message
+                        progressView.setProgress(percent / 100f)
+                    }
+                }
+            }
+            ui.post {
+                warming = false
+                if (result.isFailure) {
+                    lastError = result.exceptionOrNull()?.message ?: "未知错误"
+                } else {
+                    // 设置里存的 style 可能来自已删掉的音源，回落一次
+                    ensureStyleAvailable()
+                }
+                progressView.visibility = View.GONE
+                refreshStatus()
+                updateSpeakButton()
+            }
+        }.start()
+    }
+
+    // ------------------------------------------------------------------
+    // 说话
+    // ------------------------------------------------------------------
+
+    private fun onSpeakClicked() {
+        if (Player.isPlaying()) {
+            Player.stop()
+            updateSpeakButton()
+            return
+        }
+        if (synthesizing) return
+        val text = prefs.lastText
+        if (text.isBlank()) {
+            toast(getString(R.string.say_something))
+            return
+        }
+        speak(text)
+    }
+
+    private fun speak(text: String) {
+        if (synthesizing) return
+        synthesizing = true
+        updateSpeakButton()
+        statusView.text = getString(R.string.synthesizing)
+        previewView.text = text
+        previewView.visibility = View.VISIBLE
+        prefs.pushHistory(text)
+
+        val styleId = currentStyleId()
+        Thread {
+            val result = runCatching {
+                if (!Engine.isReady()) Engine.ensure(this)
+                Engine.synthesize(text, styleId, prefs)
+            }
+            ui.post {
+                synthesizing = false
+                result.onSuccess { wav ->
+                    refreshStatus()
+                    Player.play(wav) { playing -> ui.post { updateSpeakButton() } }
+                }.onFailure {
+                    lastError = it.message
+                    refreshStatus()
+                    toast("合成失败：${it.message}")
+                }
+                updateSpeakButton()
+            }
+        }.start()
+    }
+
+    // ------------------------------------------------------------------
+    // 页面状态
+    // ------------------------------------------------------------------
+
+    private fun updateSpeakButton() {
+        speakButton.isEnabled = true
+        speakButton.text = when {
+            synthesizing -> "…"
+            Player.isPlaying() -> getString(R.string.speak_stop)
+            else -> getString(R.string.speak)
+        }
+    }
+
+    private fun refreshStatus() {
+        val style = currentStyle()
+        val head = style?.label ?: "ずんだもん"
+        statusView.text = when {
+            warming -> getString(R.string.preparing)
+            lastError != null -> "引擎异常：$lastError"
+            else -> head
+        }
+    }
+
+    private fun currentStyle(): Engine.Style? {
+        val styles = Engine.visibleStyles(prefs.showBuiltinOthers)
+        return styles.firstOrNull { it.styleId == prefs.styleId }
+            ?: styles.firstOrNull { it.character == Engine.ZUNDAMON }
+            ?: styles.firstOrNull()
+    }
+
+    private fun currentStyleId(): Int = currentStyle()?.styleId ?: Prefs.DEFAULT_STYLE
+
+    /** 设置里存着的音色可能来自已经删掉的音源包，启动时校正一次。 */
+    private fun ensureStyleAvailable() {
+        val styles = Engine.visibleStyles(prefs.showBuiltinOthers)
+        if (styles.isEmpty()) return
+        if (styles.none { it.styleId == prefs.styleId }) {
+            val fallback = styles.firstOrNull { it.character == Engine.ZUNDAMON } ?: styles.first()
+            prefs.styleId = fallback.styleId
+        }
+    }
+
+    private fun showHistory() {
+        val history = prefs.history()
+        if (history.isEmpty()) {
+            toast("还没有说过话")
+            return
+        }
+        val items = ArrayList(
+            history.mapIndexed { index, text ->
+                UikitListItemModel(text, if (index == 0) "上一次" else null)
+            },
+        )
+        UikitFullListActivity.show(this, getString(R.string.recent), items, REQ_HISTORY)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (resultCode != RESULT_OK || data == null) return
+        when (requestCode) {
+            REQ_INPUT -> {
+                val text = data.getStringExtra(UikitFullInputActivity.EXTRA_RESULT_TEXT).orEmpty()
+                if (text.isNotBlank()) speak(text.trim())
+            }
+            REQ_HISTORY -> {
+                val text = data.getStringExtra(UikitFullListActivity.EXTRA_RESULT_TEXT).orEmpty()
+                if (text.isNotBlank()) speak(text)
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshStatus()
+        updateSpeakButton()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        Player.stop()
+    }
+
+    // ------------------------------------------------------------------
+    // 小工具
+    // ------------------------------------------------------------------
+
+    /** 次要按钮：把默认主色胶囊改成低对比的「表面色」，视觉上有主次。 */
+    private fun tintPill(button: UikitButton) {
+        val dark = UikitTheme.isDarkMode(this)
+        val surface = if (dark) 0xFF2A332B.toInt() else 0xFFE4EDE4.toInt()
+        val text = if (dark) 0xFFE6F0E6.toInt() else 0xFF1C1B1F.toInt()
+        val background = GradientDrawable().apply {
+            cornerRadius = 30f * resources.displayMetrics.density
+            setColor(surface)
+        }
+        button.background = background
+        button.setTextColor(text)
+        button.setTextSize(14f)
+    }
+
+    private fun toast(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    }
+}

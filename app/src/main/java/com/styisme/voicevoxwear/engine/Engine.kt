@@ -1,0 +1,213 @@
+package com.styisme.voicevoxwear.engine
+
+import android.content.Context
+import android.util.Log
+import jp.hiroshiba.voicevoxcore.AccelerationMode
+import jp.hiroshiba.voicevoxcore.StyleType
+import jp.hiroshiba.voicevoxcore.blocking.Onnxruntime
+import jp.hiroshiba.voicevoxcore.blocking.OpenJtalk
+import jp.hiroshiba.voicevoxcore.blocking.Synthesizer
+import jp.hiroshiba.voicevoxcore.blocking.VoiceModelFile
+import java.io.File
+
+/**
+ * VOICEVOX CORE 的进程内单例。手机版里有缓存、有多音源热插拔、有加速模式切换，
+ * 手表上这些都不需要：一次初始化，之后只做「文本 → WAV」。
+ *
+ * 三件事在这里收口：
+ * 1. 资产解包（Installer）与 ONNX Runtime 的 dlopen 路径；
+ * 2. .vvm 音源的装载/卸载与 style 列表（按 StyleType.TALK 过滤，唱歌 style 直接不要）；
+ * 3. 合成参数的落点（语速/音调/抑扬）。
+ */
+object Engine {
+
+    private const val TAG = "VoicevoxWear"
+
+    data class Style(
+        val styleId: Int,
+        val character: String,
+        val name: String,
+        val model: File,
+        val builtin: Boolean,
+    ) {
+        val label: String get() = "$character・$name"
+    }
+
+    private val lock = Any()
+
+    @Volatile private var synthesizer: Synthesizer? = null
+    @Volatile private var modelDir: File? = null
+    @Volatile private var installed: List<Style> = emptyList()
+    @Volatile private var builtinNames: Set<String> = emptySet()
+
+    fun isReady(): Boolean = synthesizer != null
+
+    fun styles(): List<Style> = installed
+
+    /**
+     * 界面上真正要显示的 style。
+     *
+     * 内置的 0.vvm 里除了 ずんだもん 还躺着 四国めたん / 春日部つむぎ / 雨晴はう，
+     * 它们跟俊达萌共用同一套模型权重，删不掉也不额外占空间，默认藏起来，
+     * 需要时在设置里打开（[showBuiltinOthers]）；联网下载的音源则始终显示。
+     */
+    fun visibleStyles(showBuiltinOthers: Boolean): List<Style> =
+        installed.filter { it.builtin.not() || showBuiltinOthers || it.character == ZUNDAMON }
+
+    const val ZUNDAMON = "ずんだもん"
+
+    fun modelsDir(): File? = modelDir
+
+    fun builtinModelNames(): Set<String> = builtinNames
+
+    /**
+     * 阻塞初始化，必须在后台线程调用。已经就绪时直接返回。
+     *
+     * @param onProgress 文本 + 0..100 进度，直接拿来刷 UI
+     */
+    fun ensure(context: Context, onProgress: (String, Int) -> Unit = { _, _ -> }) {
+        if (isReady()) return
+        synchronized(lock) {
+            if (isReady()) return
+
+            val paths = Installer.ensureInstalled(context, onProgress)
+            builtinNames = Installer.builtinModelNames()
+            modelDir = paths.modelDir
+
+            // OpenJtalk.useUserDict() 在 Android 上要写临时目录，先给个可写路径
+            runCatching { android.system.Os.setenv("TMPDIR", context.cacheDir.absolutePath, true) }
+
+            onProgress("载入 ONNX Runtime", 74)
+            val ort = loadOnnxruntime(context)
+
+            onProgress("载入词典", 80)
+            val openJtalk = OpenJtalk(paths.dictDir.absolutePath)
+
+            // 手表 CPU 弱，线程数给到核心数一半、最多 2：再多只是抢内存带宽
+            val threads = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 2)
+            onProgress("建立合成器（$threads 线程）", 84)
+            val synth = Synthesizer.builder(ort, openJtalk)
+                .accelerationMode(AccelerationMode.CPU)
+                .cpuNumThreads(threads)
+                .build()
+
+            val models = paths.modelDir.listFiles { f -> f.extension.equals("vvm", true) }
+                .orEmpty()
+                .sortedBy { it.name }
+            models.forEachIndexed { index, file ->
+                onProgress("载入音源 ${file.name}", 86 + (index + 1) * 12 / models.size.coerceAtLeast(1))
+                runCatching { loadLocked(synth, file) }
+                    .onFailure { Log.e(TAG, "load ${file.name} failed", it) }
+            }
+
+            synthesizer = synth
+            refreshStyles()
+            onProgress("引擎就绪", 100)
+        }
+    }
+
+    /** 文本 → WAV 字节。styleId 必须是 [styles] 里的一个。 */
+    fun synthesize(text: String, styleId: Int, speed: Float, pitch: Float, intonation: Float): ByteArray {
+        val synth = synthesizer ?: error("引擎尚未就绪")
+        synchronized(lock) {
+            val query = synth.createAudioQuery(text, styleId)
+            query.speedScale = speed.toDouble()
+            query.pitchScale = pitch.toDouble()
+            query.intonationScale = intonation.toDouble()
+            query.volumeScale = 1.0
+            return synth.synthesis(query, styleId).perform()
+        }
+    }
+
+    /** 手机侧设置里的默认参数，直接拿 [Prefs] 合成。 */
+    fun synthesize(text: String, styleId: Int, prefs: Prefs): ByteArray =
+        synthesize(text, styleId, prefs.speed, prefs.pitch, prefs.intonation)
+
+    /** 热装载一个 .vvm（联网下载完之后调）。 */
+    fun loadModel(file: File): Boolean = synchronized(lock) {
+        val synth = synthesizer ?: return false
+        val ok = runCatching { loadLocked(synth, file) }
+            .onFailure { Log.e(TAG, "load ${file.name} failed", it) }
+            .isSuccess
+        if (ok) refreshStyles()
+        ok
+    }
+
+    /** 卸载并删掉一个 .vvm。内置的不许删。 */
+    fun removeModel(file: File): Boolean = synchronized(lock) {
+        val synth = synthesizer ?: return false
+        runCatching {
+            VoiceModelFile(file.absolutePath).use { model ->
+                if (synth.isLoadedVoiceModel(model.id)) synth.unloadVoiceModel(model.id)
+            }
+        }
+        refreshStyles()
+        file.delete()
+    }
+
+    private fun loadLocked(synth: Synthesizer, file: File) {
+        // VoiceModelFile 只解析文件头，loadVoiceModel 之后就能关
+        VoiceModelFile(file.absolutePath).use { model ->
+            if (synth.isLoadedVoiceModel(model.id)) synth.unloadVoiceModel(model.id)
+            synth.loadVoiceModel(model).perform()
+        }
+    }
+
+    /** 重新读一遍模型里的 meta，拼出「角色 × style」列表；唱歌类 style 一律不进列表。 */
+    private fun refreshStyles() {
+        val list = mutableListOf<Style>()
+        models().forEach { file ->
+            runCatching {
+                VoiceModelFile(file.absolutePath).use { model ->
+                    model.metas.forEach { character ->
+                        character.styles.forEach { style ->
+                            if (style.type == StyleType.TALK) {
+                                list += Style(
+                                    styleId = style.id,
+                                    character = character.name,
+                                    name = style.name,
+                                    model = file,
+                                    builtin = file.name in builtinNames,
+                                )
+                            }
+                        }
+                    }
+                }
+            }.onFailure { Log.e(TAG, "meta of ${file.name} failed", it) }
+        }
+        installed = list.sortedBy { it.styleId }
+        Log.i(TAG, "styles=${installed.size} models=${models().size}")
+    }
+
+    private fun models(): List<File> =
+        modelDir?.listFiles { f -> f.extension.equals("vvm", true) }?.sortedBy { it.name }.orEmpty()
+
+    /**
+     * ONNX Runtime 的加载。
+     *
+     * 这里要的是 **voicevox_onnxruntime**（VOICEVOX 自建，认得 vv-bin 量化模型），
+     * 不是微软的 libonnxruntime.so，用错会报
+     * `This ONNX Runtime does not support "vv-bin" format`。
+     *
+     * core 内部用 dlopen，所以交给它一个能找到的绝对路径最稳；
+     * manifest 里 extractNativeLibs=true 保证 .so 真的落在 nativeLibraryDir。
+     */
+    private fun loadOnnxruntime(context: Context): Onnxruntime {
+        Onnxruntime.get().let { if (it.isPresent) return it.get() }
+
+        val libName = "libvoicevox_onnxruntime.so"
+        val fromNativeDir = context.applicationInfo.nativeLibraryDir?.let { File(it, libName) }
+        val fromFiles = File(context.filesDir, libName)
+
+        val existing = listOfNotNull(fromNativeDir, fromFiles).firstOrNull { it.isFile }
+        if (existing != null) {
+            Log.i(TAG, "dlopen by path: ${existing.absolutePath}")
+            return Onnxruntime.loadOnce().filename(existing.absolutePath).perform()
+        }
+
+        // 兜底：先让系统把库映射进来，再用 soname 让 dlopen 命中已加载的句柄
+        System.loadLibrary("voicevox_onnxruntime")
+        Log.i(TAG, "dlopen by soname: $libName")
+        return Onnxruntime.loadOnce().filename(libName).perform()
+    }
+}
