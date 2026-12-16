@@ -16,7 +16,7 @@ import java.io.File
  *
  * 三件事在这里收口：
  * 1. 资产解包（Installer）与 ONNX Runtime 的 dlopen 路径；
- * 2. .vvm 音源的装载/卸载与 style 列表（按 StyleType.TALK 过滤，唱歌 style 直接不要）；
+ * 2. .vvm 音源的装载/卸载与 style 列表（只剔掉唱歌要用的三种 style，其余全部展示）；
  * 3. 合成参数的落点（语速/音调/抑扬）。
  */
 object Engine {
@@ -45,14 +45,13 @@ object Engine {
     fun styles(): List<Style> = installed
 
     /**
-     * 界面上真正要显示的 style。
+     * 界面上要显示的 style = 已装载的全部 style。
      *
      * 内置的 0.vvm 里除了 ずんだもん 还躺着 四国めたん / 春日部つむぎ / 雨晴はう，
-     * 它们跟俊达萌共用同一套模型权重，删不掉也不额外占空间，默认藏起来，
-     * 需要时在设置里打开（[showBuiltinOthers]）；联网下载的音源则始终显示。
+     * 它们跟俊达萌共用同一套模型权重（同一个 ras.bin），删文件省不了体积，
+     * 所以干脆全放出来给用户选：内置的 10 条 + 联网下载音源的所有 style。
      */
-    fun visibleStyles(showBuiltinOthers: Boolean): List<Style> =
-        installed.filter { it.builtin.not() || showBuiltinOthers || it.character == ZUNDAMON }
+    fun visibleStyles(): List<Style> = installed
 
     const val ZUNDAMON = "ずんだもん"
 
@@ -161,7 +160,12 @@ object Engine {
                 VoiceModelFile(file.absolutePath).use { model ->
                     model.metas.forEach { character ->
                         character.styles.forEach { style ->
-                            if (style.type == StyleType.TALK) {
+                            // 只做说话：sing / singing_teacher / frame_decode 三个域直接跳过，
+                            // talk 与 streaming_talk 都能用来合成普通语音（与手机版判定一致）
+                            if (style.type != StyleType.SING &&
+                                style.type != StyleType.SINGING_TEACHER &&
+                                style.type != StyleType.FRAME_DECODE
+                            ) {
                                 list += Style(
                                     styleId = style.id,
                                     character = character.name,
@@ -175,7 +179,8 @@ object Engine {
                 }
             }.onFailure { Log.e(TAG, "meta of ${file.name} failed", it) }
         }
-        installed = list.sortedBy { it.styleId }
+        // 先把同一个角色的 style 排在一起，角色内按 styleId 升序
+        installed = list.sortedWith(compareBy({ it.character }, { it.styleId }))
         Log.i(TAG, "styles=${installed.size} models=${models().size}")
     }
 

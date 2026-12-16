@@ -197,7 +197,7 @@ class MainActivity : Activity() {
     }
 
     private fun currentStyle(): Engine.Style? {
-        val styles = Engine.visibleStyles(prefs.showBuiltinOthers)
+        val styles = Engine.visibleStyles()
         return styles.firstOrNull { it.styleId == prefs.styleId }
             ?: styles.firstOrNull { it.character == Engine.ZUNDAMON }
             ?: styles.firstOrNull()
@@ -207,7 +207,7 @@ class MainActivity : Activity() {
 
     /** 设置里存着的音色可能来自已经删掉的音源包，启动时校正一次。 */
     private fun ensureStyleAvailable() {
-        val styles = Engine.visibleStyles(prefs.showBuiltinOthers)
+        val styles = Engine.visibleStyles()
         if (styles.isEmpty()) return
         if (styles.none { it.styleId == prefs.styleId }) {
             val fallback = styles.firstOrNull { it.character == Engine.ZUNDAMON } ?: styles.first()

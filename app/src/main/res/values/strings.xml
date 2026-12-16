@@ -16,7 +16,6 @@
     <string name="pitch">音调</string>
     <string name="intonation">抑扬</string>
     <string name="voicebank">音源管理</string>
-    <string name="show_builtin_others">显示内置其它角色</string>
     <string name="about">关于</string>
 
     <string name="preparing">正在准备引擎…</string>

@@ -20,8 +20,8 @@ android {
         applicationId = "com.styisme.voicevoxwear"
         minSdk = 26
         targetSdk = 34
-        versionCode = 100
-        versionName = "0.1.0"
+        versionCode = 101
+        versionName = "0.1.1"
         // 只保留三种界面语言，省掉库里其它语种的资源
         resourceConfigurations += listOf("zh", "ja", "en")
     }

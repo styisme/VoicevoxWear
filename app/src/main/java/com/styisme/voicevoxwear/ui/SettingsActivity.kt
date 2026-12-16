@@ -58,7 +58,7 @@ class SettingsActivity : Activity() {
 
     private fun build() {
         column.removeAllViews()
-        styles = Engine.visibleStyles(prefs.showBuiltinOthers)
+        styles = Engine.visibleStyles()
 
         // ---- 音色 ----
         val current = styles.firstOrNull { it.styleId == prefs.styleId }
@@ -104,14 +104,6 @@ class SettingsActivity : Activity() {
         voicesRow.setArrow()
         voicesRow.setOnClickListener { startActivity(Intent(this, VoicesActivity::class.java)) }
         column.addView(voicesRow)
-
-        // ---- 内置其它角色 ----
-        val othersRow = UikitListItem(this, getString(R.string.show_builtin_others), "共用内置模型，不多占空间")
-        othersRow.setSwitch(prefs.showBuiltinOthers) { _, checked ->
-            prefs.showBuiltinOthers = checked
-            build()
-        }
-        column.addView(othersRow)
 
         // ---- 关于 ----
         val aboutRow = UikitListItem(this, getString(R.string.about), "VOICEVOX CORE 0.17.1")
