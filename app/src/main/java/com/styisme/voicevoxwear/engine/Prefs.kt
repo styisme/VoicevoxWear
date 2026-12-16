@@ -31,6 +31,14 @@ class Prefs(context: Context) {
         get() = sp.getFloat("intonation", 1.0f)
         set(value) = sp.edit().putFloat("intonation", value.coerceIn(0f, 2f)).apply()
 
+    /**
+     * 中文 → 假名（跨语种）。开着的时候「银行」按 yinhang 念，而不是日语音读 ぎんこう。
+     * 关掉就退回「日语汉字音读」的老行为。
+     */
+    var zhToJa: Boolean
+        get() = sp.getBoolean("zh_to_ja", true)
+        set(value) = sp.edit().putBoolean("zh_to_ja", value).apply()
+
     var lastText: String
         get() = sp.getString("last_text", "").orEmpty()
         set(value) = sp.edit().putString("last_text", value).apply()

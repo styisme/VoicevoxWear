@@ -2,4 +2,6 @@
 <resources>
     <color name="window_bg">#FFFBFDF8</color>
     <color name="window_bg_dark">#FF101410</color>
+    <!-- VOICEVOX 官方图标底板绿（public/icon.png） -->
+    <color name="icon_vv_green">#A5D4AD</color>
 </resources>

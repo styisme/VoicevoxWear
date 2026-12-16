@@ -99,6 +99,15 @@ class SettingsActivity : Activity() {
             intonationLabel.text = "${getString(R.string.intonation)}  %.2f".format(prefs.intonation)
         }
 
+        // ---- 跨语种：中文转假名 ----
+        val zhRow = UikitListItem(
+            this,
+            getString(R.string.zh_to_ja),
+            "中文按普通话音节转片假名；关掉就按日语汉字音读",
+        )
+        zhRow.setSwitch(prefs.zhToJa) { _, checked -> prefs.zhToJa = checked }
+        column.addView(zhRow)
+
         // ---- 音源管理 ----
         val voicesRow = UikitListItem(this, getString(R.string.voicebank), installedSummary())
         voicesRow.setArrow()

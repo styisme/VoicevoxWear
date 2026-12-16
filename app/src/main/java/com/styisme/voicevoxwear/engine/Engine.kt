@@ -8,6 +8,7 @@ import jp.hiroshiba.voicevoxcore.blocking.Onnxruntime
 import jp.hiroshiba.voicevoxcore.blocking.OpenJtalk
 import jp.hiroshiba.voicevoxcore.blocking.Synthesizer
 import jp.hiroshiba.voicevoxcore.blocking.VoiceModelFile
+import com.styisme.voicevoxwear.zh.ZhJa
 import java.io.File
 
 /**
@@ -105,11 +106,17 @@ object Engine {
         }
     }
 
-    /** 文本 → WAV 字节。styleId 必须是 [styles] 里的一个。 */
+    /**
+     * 文本 → WAV 字节。styleId 必须是 [styles] 里的一个。
+     *
+     * 进 core 之前先过一遍 [ZhJa]：中文按普通话音节转成片假名（跨语种），
+     * 日语 / 纯英文 / 纯数字原样透传。界面上说话和系统 TTS 都走这一个口子。
+     */
     fun synthesize(text: String, styleId: Int, speed: Float, pitch: Float, intonation: Float): ByteArray {
         val synth = synthesizer ?: error("引擎尚未就绪")
+        val spoken = ZhJa.engine(text).ifBlank { text }
         synchronized(lock) {
-            val query = synth.createAudioQuery(text, styleId)
+            val query = synth.createAudioQuery(spoken, styleId)
             query.speedScale = speed.toDouble()
             query.pitchScale = pitch.toDouble()
             query.intonationScale = intonation.toDouble()

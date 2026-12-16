@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -49,6 +50,27 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 界面构建单独兜一层：万一某个 uikit 控件在特定系统版本上炸了，
+        // 也不至于整包闪退，至少把错误原文显示出来，方便定位。
+        try {
+            buildUi()
+        } catch (error: Throwable) {
+            android.util.Log.e("VoicevoxWear", "buildUi failed", error)
+            showFallback(error)
+        }
+    }
+
+    private fun showFallback(error: Throwable) {
+        val text = TextView(this).apply {
+            this.text = "界面加载失败\n\n${error.javaClass.simpleName}: ${error.message}"
+            setTextColor(0xFFFFDADA.toInt())
+            textSize = 12f
+            setPadding(24, 48, 24, 24)
+        }
+        setContentView(ScrollView(this).apply { addView(text) })
+    }
+
+    private fun buildUi() {
         setContentView(R.layout.activity_main)
 
         prefs = Prefs(this)
@@ -60,8 +82,19 @@ class MainActivity : Activity() {
 
         statusView = findViewById(R.id.status)
         previewView = findViewById(R.id.preview)
-        progressView = findViewById(R.id.progress)
         speakButton = findViewById(R.id.speak)
+
+        // UikitProgressBar 只提供了 Context 构造函数（库是按代码建的思路写的），
+        // 放进 XML 会在 setContentView 时抛 InflateException 直接闪退，所以这里手动加。
+        val density = resources.displayMetrics.density
+        progressView = UikitProgressBar(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                (6 * density).toInt(),
+            ).apply { topMargin = (10 * density).toInt() }
+            visibility = View.GONE
+        }
+        wheel.addView(progressView)
 
         val inputButton = findViewById<UikitButton>(R.id.input)
         val recentButton = findViewById<UikitButton>(R.id.recent)

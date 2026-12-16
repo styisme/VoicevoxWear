@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">VOICEVOX</string>
+    <string name="app_name">VOICEVOX WEAR</string>
     <string name="tts_engine_label">VOICEVOX 手表</string>
     <string name="settings_title">设置</string>
     <string name="voices_title">音源</string>
@@ -15,6 +15,7 @@
     <string name="speed">语速</string>
     <string name="pitch">音调</string>
     <string name="intonation">抑扬</string>
+    <string name="zh_to_ja">中文转假名（跨语种）</string>
     <string name="voicebank">音源管理</string>
     <string name="about">关于</string>
 
