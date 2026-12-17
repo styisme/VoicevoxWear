@@ -7,6 +7,9 @@ VOICEVOX 的 **Wear OS 手表端离线语音合成**应用。从手机版 [Voice
 - **完全离线**：词典、音源、onnxruntime 都在 APK 里，推理在本机 CPU 上跑，不联网也能出声。
 - **同时是系统 TTS 引擎**：装完后在「设置 → 无障碍 → 文字转语音」里选 `VOICEVOX WEAR`，其它 App 和通知朗读就会用它。
 
+[![release](https://img.shields.io/github/v/release/styisme/VoicevoxWear?label=release)](https://github.com/styisme/VoicevoxWear/releases)
+[![license](https://img.shields.io/github/license/styisme/VoicevoxWear)](LICENSE)
+
 当前版本 **0.4.0**（`versionCode 400`），产物 `VOICEVOX-WEAR-0.4.0-arm64-v8a.apk`，86 MiB。
 
 ## 现在能做什么
@@ -99,6 +102,21 @@ tools/fetch-assets.sh
 
 不入库、靠脚本还原的目录：`app/src/main/assets/{dict,models,licenses}`、`app/src/main/jniLibs/`、`app/libs/*.aar`。
 只出别的 ABI 时用 `-Pwear.abis`（前提是 jniLibs 里有对应的 `.so`）。
+
+### 签名
+
+发布出来的 APK 是 **debug 签名**（`CN=Android Debug`）。原因很简单：正式 keystore 不入库，构建环境里没有它，
+`app/build.gradle.kts` 就按「有 `NAS_*` 环境变量用正式签名、没有就退回 debug」处理。
+
+想用自己的签名，配好四个环境变量再构建：
+
+```bash
+export NAS_KEYSTORE_PATH=/path/to/release.jks NAS_KEYSTORE_PASSWORD=... \
+       NAS_KEY_ALIAS=... NAS_KEY_PASSWORD=...
+```
+
+⚠️ 换签名等于换应用身份：已安装旧包的设备必须先卸载，**设置、用户词典、已下载的音源、系统 TTS 引擎选择都会丢**。
+所以本仓库的 release 一直沿用同一把 debug key 做过渡，等愿意承担一次重装再切正式签名。
 
 ## 已知未做
 
