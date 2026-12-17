@@ -15,7 +15,7 @@
 - [ ] 没有真表可供开发期调试，只靠使用者装包反馈
 - [ ] Android Lint 未接入（`lint.abortOnError = false`）
 - [ ] 无单元测试（`app/src/test` 为空）；纯函数（`ZhJa.stripTones`、`Wav.parse`、`TtsCompat`）适合补，但尚未补
-- [x] CI：`.github/workflows/android.yml` 拉资产 → `assembleRelease` → 上传 APK 产物
+- [x] CI：`.github/workflows/android.yml` 补 SDK 34 → 拉资产 → `assembleRelease` → **校验 APK 结构**（`aapt2 dump badging` + 断言 `0.vvm` 以 `Stored` 打包）→ 上传产物
 
 ### 本机踩过的环境坑（复现就会用到）
 
@@ -24,6 +24,7 @@
 | Gradle 拉依赖报 `SunCertPathBuilderException` | 出网被中间网关拦截，JDK cacerts 里没有它的自签 CA | 导出该 CA 后 `keytool -importcert` 到自定义 trustStore，用 `JAVA_TOOL_OPTIONS=-Djavax.net.ssl.trustStore=...` 跑 |
 | `sdkmanager` 拉不到 manifest | 环境里 `HTTP_PROXY` 是空串，`MalformedURLException` | 手动下 `platform-34-ext7_r03.zip` / `build-tools_r34-linux.zip` / `platform-tools_r37.0.4-linux.zip` 解压；build-tools 目录要手动改名成 `34.0.0` |
 | `platform-34_r03.zip` 404 | 该文件名不存在 | 用 `platform-34-ext7_r03.zip` |
+| GitHub Actions 在 `setup-android` 步失败：`Failed to find package 'tools'` | 该 action 内部执行 `sdkmanager tools`，新版 cmdline-tools 已移除这个包 | 不用该 action，改为手动「缺哪个包补哪个」（见 workflow 的 *Ensure Android SDK 34*） |
 
 ---
 
