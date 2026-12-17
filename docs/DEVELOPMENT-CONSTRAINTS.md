@@ -1,6 +1,6 @@
 # 开发环境约束与验证边界
 
-**简体中文**
+**简体中文** · [繁體中文](DEVELOPMENT-CONSTRAINTS.zh-TW.md) · [English](DEVELOPMENT-CONSTRAINTS.en.md) · [日本語](DEVELOPMENT-CONSTRAINTS.ja.md) · [한국어](DEVELOPMENT-CONSTRAINTS.ko.md)
 
 > 结构参考 [styisme/ai-development-guidelines](https://github.com/styisme/ai-development-guidelines) 的约束模板（CC BY 4.0），
 > 勾选项按**本仓库实际情况**填写。目的是让接手的人一眼看出：哪些结论有实测支撑，哪些只是编译通过。

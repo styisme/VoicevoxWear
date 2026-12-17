@@ -71,6 +71,8 @@ VOICEVOX の **Wear OS 向けオフライン音声合成**アプリ。スマホ�
 | [AI_DISCLOSURE.md](AI_DISCLOSURE.md) | AI が書いた範囲と人が担った範囲 |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | ビルド、変更手順、バージョン規則、やってはいけないこと |
 
+最上位の 6 文書と `docs/API`、`docs/DEVELOPMENT-CONSTRAINTS` は 5 言語版があります（`.en` / `.ja` / `.ko` / `.zh-TW`）。アーキテクチャと意思決定記録は中国語のみです。
+
 ## サイズ
 
 リリース版（arm64-v8a、実測）**86 MiB / 90.5 MB**：

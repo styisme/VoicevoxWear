@@ -71,6 +71,8 @@ VOICEVOX 의 **Wear OS 오프라인 음성 합성** 앱. 휴대폰판 [VoicevoxA
 | [AI_DISCLOSURE.md](AI_DISCLOSURE.md) | AI 가 작성한 범위와 사람이 맡은 범위 |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | 빌드, 변경 절차, 버전 규칙, 하지 말 것 |
 
+최상위 여섯 문서와 `docs/API`, `docs/DEVELOPMENT-CONSTRAINTS` 는 5 개 언어판이 있습니다(`.en` / `.ja` / `.ko` / `.zh-TW`). 아키텍처와 결정 기록은 중국어만 제공합니다.
+
 ## 크기
 
 릴리스(arm64-v8a, 실측) **86 MiB / 90.5 MB**:

@@ -1,6 +1,6 @@
 # 内部 API
 
-**简体中文**
+**简体中文** · [繁體中文](API.zh-TW.md) · [English](API.en.md) · [日本語](API.ja.md) · [한국어](API.ko.md)
 
 这里写的是**模块之间的接口**：谁可以被谁调用、必须跑在哪个线程、失败时返回什么。
 不是对外协议——本应用不提供 HTTP 服务（手机版有，手表版没有，见 [DECISIONS.md](DECISIONS.md) ADR-0006）。

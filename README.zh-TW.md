@@ -71,6 +71,8 @@ VOICEVOX 的 **Wear OS 手錶端離線語音合成**應用。從手機版 [Voice
 | [AI_DISCLOSURE.md](AI_DISCLOSURE.md) | AI 參與範圍與人的職責 |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | 構建、改動流程、版本號規則、不要做的事 |
 
+頂層六份文件與 `docs/API`、`docs/DEVELOPMENT-CONSTRAINTS` 都有五語版本（`.en` / `.ja` / `.ko` / `.zh-TW` 後綴）；架構與決策文件只有中文。
+
 ## 體積
 
 Release 包（arm64-v8a，實測）**86 MiB / 90.5 MB**：

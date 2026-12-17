@@ -71,6 +71,8 @@ Full layering, threading, startup sequence, failure matrix and extension points:
 | [AI_DISCLOSURE.md](AI_DISCLOSURE.md) | How much of the code is AI-generated, and what the human did |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Build, workflow, versioning, things not to do |
 
+The six top-level documents plus `docs/API` and `docs/DEVELOPMENT-CONSTRAINTS` are available in five languages (`.en` / `.ja` / `.ko` / `.zh-TW`); the architecture and decision records are Chinese only.
+
 ## Size
 
 Release (arm64-v8a, measured) **86 MiB / 90.5 MB**:
