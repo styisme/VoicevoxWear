@@ -1,5 +1,7 @@
 # 为什么没有 armeabi-v7a
 
+**简体中文** · 相关：[架构](ARCHITECTURE.md) · [决策 ADR-0001](DECISIONS.md) · [读我](../README.md)
+
 结论先说：**用 0.17.1 这一代音源，在公开渠道上做不出 armv7（32 位 ARM）的本地推理。** 这不是 Gradle 配置、不是 `abiFilters`、也不是没找对下载地址，而是三处上游事实叠在一起。
 
 ## 1. core 的 JNI 只有两套 .so

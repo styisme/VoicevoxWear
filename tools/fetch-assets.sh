@@ -15,8 +15,9 @@ trap 'rm -rf "$TMP"' EXIT
 
 VVM_VERSION="${VVM_VERSION:-0.17.1}"
 ORT_VERSION="${ORT_VERSION:-1.17.3}"
-# 只有 0.vvm：俊达萌（ノーマル/あまあま/ツンツン/セクシー）在里面，
-# 其余角色（四国めたん 等）共用同一套模型权重，删不掉也不多占空间，界面上默认藏起来。
+# 只有 0.vvm：ずんだもん（ノーマル/あまあま/ツンツン/セクシー）在里面，
+# 四国めたん / 春日部つむぎ / 雨晴はう 与它共用同一套模型权重（models/ras.bin），
+# 删条目省不出体积，所以界面上 10 个说话 style 全部列出（见 docs/DECISIONS.md ADR-0002）。
 VVM_FILES="${VVM_FILES:-0.vvm}"
 WEAR_ABIS="${WEAR_ABIS:-arm64-v8a}"
 
