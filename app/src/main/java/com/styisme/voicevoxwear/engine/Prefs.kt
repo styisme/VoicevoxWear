@@ -39,6 +39,26 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("zh_to_ja", true)
         set(value) = sp.edit().putBoolean("zh_to_ja", value).apply()
 
+    /** 省电模式：单线程推理 + 16kHz 输出，牺牲一点质量换续航。 */
+    var lowPower: Boolean
+        get() = sp.getBoolean("low_power", false)
+        set(value) = sp.edit().putBoolean("low_power", value).apply()
+
+    /** 首屏的常用短语，手表上打字太贵，点一下就念。 */
+    fun phrases(): List<String> {
+        val raw = sp.getString("phrases", null) ?: return DEFAULT_PHRASES
+        return runCatching {
+            val array = JSONArray(raw)
+            (0 until array.length()).map { array.getString(it) }.filter { it.isNotBlank() }
+        }.getOrDefault(DEFAULT_PHRASES)
+    }
+
+    fun savePhrases(list: List<String>) {
+        val array = JSONArray()
+        list.map { it.trim() }.filter { it.isNotEmpty() }.take(PHRASES_MAX).forEach { array.put(it) }
+        sp.edit().putString("phrases", array.toString()).apply()
+    }
+
     var lastText: String
         get() = sp.getString("last_text", "").orEmpty()
         set(value) = sp.edit().putString("last_text", value).apply()
@@ -66,5 +86,7 @@ class Prefs(context: Context) {
     companion object {
         const val DEFAULT_STYLE = 3
         private const val HISTORY_MAX = 12
+        private const val PHRASES_MAX = 6
+        private val DEFAULT_PHRASES = listOf("我到了", "稍等一下", "好的")
     }
 }

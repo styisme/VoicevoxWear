@@ -2,6 +2,7 @@ package com.styisme.voicevoxwear.engine
 
 import android.content.Context
 import android.util.Log
+import android.util.LruCache
 import jp.hiroshiba.voicevoxcore.AccelerationMode
 import jp.hiroshiba.voicevoxcore.StyleType
 import jp.hiroshiba.voicevoxcore.blocking.Onnxruntime
@@ -37,6 +38,21 @@ object Engine {
     private val lock = Any()
 
     @Volatile private var synthesizer: Synthesizer? = null
+    @Volatile private var openJtalk: OpenJtalk? = null
+    @Volatile private var lowPower = false
+    @Volatile private var sampleRate = 24000
+    @Volatile private var lastWav: ByteArray? = null
+
+    /** 缓存上限：8MB 大约能放十几句短句。 */
+    private const val CACHE_BYTES = 8 * 1024 * 1024
+
+    /**
+     * 合成结果缓存：同一句话、同一组参数直接复用。
+     * 手表 CPU 弱，一句 20 字的合成要一两秒，重复朗读（通知、TTS 例句）命中率不低。
+     */
+    private val cache = object : LruCache<String, ByteArray>(CACHE_BYTES) {
+        override fun sizeOf(key: String, value: ByteArray): Int = value.size
+    }
     @Volatile private var modelDir: File? = null
     @Volatile private var installed: List<Style> = emptyList()
     @Volatile private var builtinNames: Set<String> = emptySet()
@@ -82,9 +98,18 @@ object Engine {
 
             onProgress("载入词典", 80)
             val openJtalk = OpenJtalk(paths.dictDir.absolutePath)
+            this.openJtalk = openJtalk
+            // 用户词典要在建合成器之前挂上，后面改词条走 [applyUserDict]
+            runCatching { UserDictStore.toCore(context)?.let { openJtalk.useUserDict(it) } }
+                .onFailure { Log.w(TAG, "user dict load failed", it) }
 
-            // 手表 CPU 弱，线程数给到核心数一半、最多 2：再多只是抢内存带宽
-            val threads = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 2)
+            // 手表 CPU 弱，线程数给到核心数一半、最多 2：再多只是抢内存带宽；
+            // 省电档直接压到 1 线程，并把输出采样率降到 16kHz
+            val prefs = Prefs(context)
+            lowPower = prefs.lowPower
+            sampleRate = if (lowPower) 16000 else 24000
+            val threads = if (lowPower) 1
+            else (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 2)
             onProgress("建立合成器（$threads 线程）", 84)
             val synth = Synthesizer.builder(ort, openJtalk)
                 .accelerationMode(AccelerationMode.CPU)
@@ -115,15 +140,36 @@ object Engine {
     fun synthesize(text: String, styleId: Int, speed: Float, pitch: Float, intonation: Float): ByteArray {
         val synth = synthesizer ?: error("引擎尚未就绪")
         val spoken = ZhJa.engine(text).ifBlank { text }
+        val key = "%d|%.3f|%.3f|%.3f|%d|%s".format(
+            styleId, speed, pitch, intonation, sampleRate, spoken,
+        )
+        cache.get(key)?.let { return it }
         synchronized(lock) {
+            cache.get(key)?.let { return it }
             val query = synth.createAudioQuery(spoken, styleId)
             query.speedScale = speed.toDouble()
             query.pitchScale = pitch.toDouble()
             query.intonationScale = intonation.toDouble()
             query.volumeScale = 1.0
-            return synth.synthesis(query, styleId).perform()
+            query.outputSamplingRate = sampleRate
+            val wav = synth.synthesis(query, styleId).perform()
+            cache.put(key, wav)
+            lastWav = wav
+            return wav
         }
     }
+
+    /** 最近一次合成出来的 WAV，给「保存音频」用；引擎没跑过就返回 null。 */
+    fun lastWav(): ByteArray? = lastWav
+
+    /** 词典改过之后重新挂一次；不用重建合成器，core 的 useUserDict 是就地生效的。 */
+    fun applyUserDict(context: android.content.Context): Boolean {
+        val jtalk = openJtalk ?: return false
+        val dict = UserDictStore.toCore(context) ?: return false
+        return runCatching { jtalk.useUserDict(dict) }.isSuccess
+    }
+
+    fun isLowPower(): Boolean = lowPower
 
     /** 手机侧设置里的默认参数，直接拿 [Prefs] 合成。 */
     fun synthesize(text: String, styleId: Int, prefs: Prefs): ByteArray =

@@ -10,6 +10,7 @@ import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import com.styisme.voicevoxwear.R
+import com.styisme.voicevoxwear.alarm.AlarmScheduler
 import com.styisme.voicevoxwear.engine.Engine
 import com.styisme.voicevoxwear.engine.Prefs
 import org.uikit.UikitConfig
@@ -33,6 +34,7 @@ class SettingsActivity : BaseActivity() {
         const val REQ_THEME = 12
         const val REQ_SHAPE = 13
         const val REQ_LANG = 14
+        const val REQ_DELAY = 15
     }
 
     private lateinit var prefs: Prefs
@@ -113,6 +115,48 @@ class SettingsActivity : BaseActivity() {
         )
         zhRow.setSwitch(prefs.zhToJa) { _, checked -> prefs.zhToJa = checked }
         column.addView(zhRow)
+
+        // ---- 常用短语 ----
+        val phrasesRow = UikitListItem(this, getString(R.string.phrases), getString(R.string.phrase_hint))
+        phrasesRow.setArrow()
+        phrasesRow.setOnClickListener { startActivity(Intent(this, PhrasesActivity::class.java)) }
+        column.addView(phrasesRow)
+
+        // ---- 用户词典 ----
+        val dictRow = UikitListItem(this, getString(R.string.user_dict), getString(R.string.user_dict_hint))
+        dictRow.setArrow()
+        dictRow.setOnClickListener { startActivity(Intent(this, DictionaryActivity::class.java)) }
+        column.addView(dictRow)
+
+        // ---- 延时朗读：把最近这句过 N 分钟后念出来 ----
+        val delayRow = UikitListItem(this, getString(R.string.delayed_read), getString(R.string.delay_label))
+        delayRow.setArrow()
+        delayRow.setOnClickListener {
+            if (prefs.lastText.isBlank()) {
+                toast(getString(R.string.say_something))
+                return@setOnClickListener
+            }
+            UikitPickerActivity.show(
+                this,
+                getString(R.string.delayed_read),
+                arrayOf(
+                    getString(R.string.delay_off),
+                    getString(R.string.minutes_10),
+                    getString(R.string.minutes_30),
+                    getString(R.string.minutes_60),
+                ),
+                REQ_DELAY,
+            )
+        }
+        column.addView(delayRow)
+
+        // ---- 省电档：单线程 + 16kHz，下次启动生效 ----
+        val lowPowerRow = UikitListItem(this, getString(R.string.low_power), getString(R.string.low_power_hint))
+        lowPowerRow.setSwitch(prefs.lowPower) { _, checked ->
+            prefs.lowPower = checked
+            toast(if (checked) getString(R.string.low_power_hint) else getString(R.string.ok))
+        }
+        column.addView(lowPowerRow)
 
         // ---- 外观 ----
         addLabel(getString(R.string.appearance))
@@ -225,6 +269,20 @@ class SettingsActivity : BaseActivity() {
             REQ_SHAPE -> {
                 UikitConfig.setScreenShape(this, index.coerceIn(0, 2))
                 recreate()
+            }
+            REQ_DELAY -> {
+                if (index <= 0) {
+                    AlarmScheduler.cancel(this)
+                    toast(getString(R.string.delay_cancelled))
+                } else {
+                    val minutes = when (index) {
+                        1 -> 10
+                        2 -> 30
+                        else -> 60
+                    }
+                    AlarmScheduler.schedule(this, minutes, prefs.lastText)
+                    toast(getString(R.string.delay_set, prefs.lastText))
+                }
             }
             REQ_LANG -> {
                 val lang = when (index) {

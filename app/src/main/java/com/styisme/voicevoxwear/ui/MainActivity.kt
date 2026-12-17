@@ -2,6 +2,7 @@ package com.styisme.voicevoxwear.ui
 
 import android.app.Activity
 import android.content.Intent
+import android.speech.RecognizerIntent
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Handler
@@ -13,6 +14,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import com.styisme.voicevoxwear.R
+import com.styisme.voicevoxwear.audio.Exporter
 import com.styisme.voicevoxwear.audio.Player
 import com.styisme.voicevoxwear.engine.Engine
 import com.styisme.voicevoxwear.engine.Prefs
@@ -35,6 +37,7 @@ class MainActivity : BaseActivity() {
     private companion object {
         const val REQ_INPUT = 1
         const val REQ_HISTORY = 2
+        const val REQ_VOICE = 3
     }
 
     private val ui = Handler(Looper.getMainLooper())
@@ -44,6 +47,7 @@ class MainActivity : BaseActivity() {
     private lateinit var previewView: TextView
     private lateinit var progressView: UikitProgressBar
     private lateinit var speakButton: UikitButton
+    private lateinit var phrasesRow: LinearLayout
 
     private var warming = true
     private var synthesizing = false
@@ -100,12 +104,22 @@ class MainActivity : BaseActivity() {
         }
         wheel.addView(progressView)
 
+        phrasesRow = findViewById(R.id.phrases)
+        buildPhrases()
+
         val inputButton = findViewById<UikitButton>(R.id.input)
+        val voiceButton = findViewById<UikitButton>(R.id.voice)
         val recentButton = findViewById<UikitButton>(R.id.recent)
         val settingsButton = findViewById<UikitButton>(R.id.settings)
-        listOf(inputButton, recentButton, settingsButton).forEach { tintPill(it) }
+        listOf(inputButton, voiceButton, recentButton, settingsButton).forEach { tintPill(it) }
 
         speakButton.setOnClickListener { onSpeakClicked() }
+        // 长按说话按钮：把最近这次合成出来的 WAV 存到音乐库
+        speakButton.setOnLongClickListener {
+            exportAudio()
+            true
+        }
+        voiceButton.setOnClickListener { startVoiceInput() }
         inputButton.setOnClickListener {
             UikitFullInputActivity.show(
                 this,
@@ -125,8 +139,91 @@ class MainActivity : BaseActivity() {
         previewView.text = prefs.lastText
         previewView.visibility = if (prefs.lastText.isBlank()) View.GONE else View.VISIBLE
 
+        handleTextIntent(intent)
         warmUp()
     }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleTextIntent(intent)
+    }
+
+    // ------------------------------------------------------------------
+    // 外部入口：分享过来的文字、选中文字朗读、语音输入
+    // ------------------------------------------------------------------
+
+    /** ACTION_SEND / ACTION_PROCESS_TEXT 进来就直接念，不用用户再点一次。 */
+    private fun handleTextIntent(intent: Intent?) {
+        if (intent == null) return
+        val text = when (intent.action) {
+            Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)
+            Intent.ACTION_PROCESS_TEXT ->
+                intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()
+            else -> null
+        }?.trim().orEmpty()
+        if (text.isBlank()) return
+        prefs.lastText = text
+        previewView.text = text
+        previewView.visibility = View.VISIBLE
+        speak(text)
+    }
+
+    private fun startVoiceInput() {
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, voiceLocaleTag())
+            putExtra(RecognizerIntent.EXTRA_PROMPT, getString(R.string.recognizing))
+        }
+        val started = runCatching { startActivityForResult(intent, REQ_VOICE) }.isSuccess
+        if (!started) toast(getString(R.string.recognize_failed))
+    }
+
+    private fun voiceLocaleTag(): String = when (resources.configuration.locales[0].language) {
+        "zh" -> "zh-CN"
+        "en" -> "en-US"
+        else -> "ja-JP"
+    }
+
+    private fun exportAudio() {
+        val wav = Engine.lastWav() ?: run {
+            toast(getString(R.string.say_something))
+            return
+        }
+        Thread {
+            val result = runCatching {
+                Exporter.save(this, wav, "voicevox-" + System.currentTimeMillis())
+            }
+            ui.post {
+                result.onSuccess { toast(getString(R.string.exported, it)) }
+                    .onFailure { toast(getString(R.string.export_failed, it.message.orEmpty())) }
+            }
+        }.start()
+    }
+
+    /** 首屏的常用短语：点一下直接念，长按进编辑页。 */
+    private fun buildPhrases() {
+        if (!::phrasesRow.isInitialized) return
+        phrasesRow.removeAllViews()
+        prefs.phrases().take(4).forEach { phrase ->
+            val chip = UikitButton(this).apply {
+                text = phrase
+                setTextSize(12f)
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    dp(34),
+                ).apply { setMargins(dp(3), 0, dp(3), 0) }
+                setOnClickListener { speak(phrase) }
+                setOnLongClickListener {
+                    startActivity(Intent(this@MainActivity, PhrasesActivity::class.java))
+                    true
+                }
+            }
+            phrasesRow.addView(chip)
+        }
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     // ------------------------------------------------------------------
     // 引擎预热
@@ -269,6 +366,12 @@ class MainActivity : BaseActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (resultCode != RESULT_OK || data == null) return
+        if (requestCode == REQ_VOICE) {
+            val text = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+                ?.firstOrNull()?.trim().orEmpty()
+            if (text.isBlank()) toast(getString(R.string.recognize_failed)) else speak(text)
+            return
+        }
         when (requestCode) {
             REQ_INPUT -> {
                 val text = data.getStringExtra(UikitFullInputActivity.EXTRA_RESULT_TEXT).orEmpty()
@@ -283,6 +386,7 @@ class MainActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+        buildPhrases()
         refreshStatus()
         updateSpeakButton()
     }

@@ -31,6 +31,7 @@ class VoicesActivity : BaseActivity() {
 
     private companion object {
         const val REQ_DELETE = 21
+        const val REQ_IMPORT = 22
     }
 
     private val ui = Handler(Looper.getMainLooper())
@@ -107,6 +108,12 @@ class VoicesActivity : BaseActivity() {
             column.addView(row)
         }
 
+        // 本地 .vvm：从「文件」里挑一个拷进音源目录，路径不通网也能加角色
+        val importRow = UikitListItem(this, getString(R.string.import_vvm), ".vvm")
+        importRow.setArrow()
+        importRow.setOnClickListener { pickVvm() }
+        column.addView(importRow)
+
         addSection(getString(R.string.downloadable, VoicebankRepo.VVM_VERSION))
         if (remote.isEmpty()) {
             column.addView(hint(getString(R.string.loading_list)))
@@ -180,8 +187,65 @@ class VoicesActivity : BaseActivity() {
         }.start()
     }
 
+    private fun pickVvm() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+        }
+        val ok = runCatching { startActivityForResult(intent, REQ_IMPORT) }.isSuccess
+        if (!ok) toast(getString(R.string.read_failed, ""))
+    }
+
+    private fun importVvm(uri: android.net.Uri) {
+        val dir = Engine.modelsDir() ?: run {
+            toast(getString(R.string.engine_dir_missing))
+            return
+        }
+        if (busy) return
+        busy = true
+        statusView.visibility = View.VISIBLE
+        statusView.text = getString(R.string.loading_model, "")
+        Thread {
+            val result = runCatching {
+                val name = queryName(uri)?.takeIf { it.endsWith(".vvm", true) }
+                    ?: "imported-${System.currentTimeMillis()}.vvm"
+                val dest = File(dir, name)
+                contentResolver.openInputStream(uri)?.use { input ->
+                    dest.outputStream().use { output -> input.copyTo(output, 64 * 1024) }
+                } ?: error("打不开文件")
+                var loaded = Engine.loadModel(dest)
+                if (!loaded) {
+                    // 有些机型拿到的流是加密目录里的，重拷一次再试
+                    loaded = Engine.loadModel(dest)
+                }
+                if (!loaded) dest.delete()
+                loaded
+            }
+            ui.post {
+                busy = false
+                statusView.visibility = View.GONE
+                result.onSuccess { loaded ->
+                    if (loaded) toast(getString(R.string.import_done))
+                    else toast(getString(R.string.import_failed, "cannot load"))
+                }.onFailure { toast(getString(R.string.import_failed, it.message.orEmpty())) }
+                build()
+            }
+        }.start()
+    }
+
+    private fun queryName(uri: android.net.Uri): String? = runCatching {
+        contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+            ?.use { cursor ->
+                if (cursor.moveToFirst()) cursor.getString(0) else null
+            }
+    }.getOrNull()
+
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_IMPORT && resultCode == RESULT_OK && data?.data != null) {
+            importVvm(data.data!!)
+            return
+        }
         if (requestCode == REQ_DELETE && resultCode == RESULT_OK) {
             pendingDelete?.let { file ->
                 Thread {

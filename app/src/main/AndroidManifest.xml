@@ -4,6 +4,17 @@
     <!-- 推理完全离线；INTERNET 只为「联网下载其它音源」这一件事 -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- 延时朗读：到点自己念，需要前台服务 + 闹钟 + 通知 -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- 语音输入交给系统的识别器应用，本应用自己不录音，所以不要 RECORD_AUDIO -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
 
     <uses-feature android:name="android.hardware.type.watch" android:required="true" />
 
@@ -26,6 +37,17 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- 别处分享文字过来 / 选中文字「朗读」直接念 -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
         </activity>
 
         <activity
@@ -38,6 +60,16 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".ui.PhrasesActivity"
+            android:exported="false"
+            android:label="@string/phrases" />
+
+        <activity
+            android:name=".ui.DictionaryActivity"
+            android:exported="false"
+            android:label="@string/user_dict" />
 
         <activity
             android:name=".ui.VoicesActivity"
@@ -59,6 +91,16 @@
                 android:name="android.speech.tts"
                 android:resource="@xml/tts_engine" />
         </service>
+
+        <!-- 延时朗读：闹钟 -> 广播 -> 前台服务里合成并播放 -->
+        <receiver
+            android:name=".alarm.AlarmReceiver"
+            android:exported="false" />
+
+        <service
+            android:name=".alarm.SpeakAlarmService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
 
         <!-- 应答老式 CHECK_TTS_DATA 探测（华为 EMUI / HarmonyOS 设首选引擎前会先问） -->
         <activity
