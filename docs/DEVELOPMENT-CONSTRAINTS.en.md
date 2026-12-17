@@ -69,7 +69,7 @@
 
 - [x] `values` is Simplified Chinese (default), with `values-en` and `values-ja`; all three `strings.xml` must gain keys together
 - [x] **Apostrophes in English strings must be escaped as `\'`**, otherwise AAPT reports `Invalid unicode escape sequence`
-- [x] `resourceConfigurations = [zh, ja, en]`; adding a language means updating it, or R8 strips the resources
+- [x] `resourceConfigurations = [zh, zh-rTW, ja, en, ko]`; adding a language means updating it, or R8 strips the resources
 - [x] Dark backgrounds live only in `values-night`; manually forcing dark mode does not switch resources, so `BaseActivity` patches the window background
 
 ### Assets

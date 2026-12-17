@@ -9,7 +9,7 @@ VOICEVOX の **Wear OS 向けオフライン音声合成**アプリ。スマホ�
 [![release](https://img.shields.io/github/v/release/styisme/VoicevoxWear?label=release)](https://github.com/styisme/VoicevoxWear/releases)
 [![license](https://img.shields.io/github/license/styisme/VoicevoxWear)](LICENSE)
 
-最新版 **0.4.0**（`versionCode 400`）、`VOICEVOX-WEAR-0.4.0-arm64-v8a.apk`、86 MiB。
+最新版 **0.5.0**（`versionCode 500`）、`VOICEVOX-WEAR-0.5.0-arm64-v8a.apk`、86 MiB。
 
 - **話すだけで、歌わない**：`s0.vvm`（歌唱モデル）を使わず、譜面や音高編集もありません。
 - **クロスリンガル**：中国語は普通話の音節で片仮名に変換（単字 2.7 万＋語句 3.6 万の読み表）。日本語の漢字読みではありません。
@@ -65,7 +65,7 @@ VOICEVOX の **Wear OS 向けオフライン音声合成**アプリ。スマホ�
 | [docs/DECISIONS.md](docs/DECISIONS.md) | ADR（ARM64 のみ、style フィルタの不具合、起動時クラッシュの原因、Tile 見送り、AndroidX 不導入…） |
 | [docs/DEVELOPMENT-CONSTRAINTS.md](docs/DEVELOPMENT-CONSTRAINTS.md) | 環境の落とし穴、検証で証明できること・できないこと、ハード制約 |
 | [docs/32bit.md](docs/32bit.md) | なぜ armeabi-v7a が作れないのか |
-| [CHANGELOG.md](CHANGELOG.md) | 0.1.0 → 0.4.0 |
+| [CHANGELOG.md](CHANGELOG.md) | 0.1.0 → 0.5.0 |
 | [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) | 同梱物と条款（原文は `docs/licenses/`） |
 | [LICENSE-SCOPE.md](LICENSE-SCOPE.md) | MIT の範囲とそうでない範囲 |
 | [AI_DISCLOSURE.md](AI_DISCLOSURE.md) | AI が書いた範囲と人が担った範囲 |

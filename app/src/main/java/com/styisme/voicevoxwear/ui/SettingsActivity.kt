@@ -225,8 +225,10 @@ class SettingsActivity : BaseActivity() {
                 arrayOf(
                     getString(R.string.lang_system),
                     getString(R.string.lang_zh),
+                    getString(R.string.lang_zh_tw),
                     getString(R.string.lang_en),
                     getString(R.string.lang_ja),
+                    getString(R.string.lang_ko),
                 ),
                 REQ_LANG,
             )
@@ -287,8 +289,10 @@ class SettingsActivity : BaseActivity() {
             REQ_LANG -> {
                 val lang = when (index) {
                     1 -> Locales.ZH
-                    2 -> Locales.EN
-                    3 -> Locales.JA
+                    2 -> Locales.TW
+                    3 -> Locales.EN
+                    4 -> Locales.JA
+                    5 -> Locales.KO
                     else -> Locales.SYSTEM
                 }
                 UikitConfig.setAppLang(this, lang)
@@ -320,8 +324,10 @@ class SettingsActivity : BaseActivity() {
 
     private fun langLabel(): String = when (UikitConfig.getAppLang(this)) {
         Locales.ZH -> getString(R.string.lang_zh)
+        Locales.TW -> getString(R.string.lang_zh_tw)
         Locales.EN -> getString(R.string.lang_en)
         Locales.JA -> getString(R.string.lang_ja)
+        Locales.KO -> getString(R.string.lang_ko)
         else -> getString(R.string.lang_system)
     }
 

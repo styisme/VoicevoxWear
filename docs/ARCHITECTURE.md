@@ -5,7 +5,7 @@
 > 英文速览见 [README.en.md](../README.en.md)；本文件只维护中文版。
 
 本文说明 VOICEVOX WEAR 的整体结构：分了哪些层、依赖朝哪个方向走、一次「说话」在进程里经过哪些线程、失败时退到哪里。
-它描述的是**当前代码**（0.4.0），不是设想；每条结论都能在源码里对上。
+它描述的是**当前代码**（0.5.0），不是设想；每条结论都能在源码里对上。
 
 - 为什么没有 32 位：见 [32bit.md](32bit.md)
 - 模块级接口签名：见 [API.md](API.md)
@@ -290,7 +290,7 @@ MediaStore（外部）
 | `useLegacyPackaging = true` | 同上 | `.so` 落到 `nativeLibraryDir`，core 用 dlopen 绝对路径加载 ORT |
 | `splits.abi`（`-Pwear.abis`） | 同上 | 一个 ABI 一个包，不背别人的 `.so` |
 | R8 + `shrinkResources` | 同上 | 剔除未用的 uikit 图标与 core 绑定方法 |
-| `resourceConfigurations = [zh, ja, en]` | 同上 | 去掉 uikit 自带的其它语种资源 |
+| `resourceConfigurations = [zh, zh-rTW, ja, en, ko]` | 同上 | 去掉 uikit 自带的其它语种资源 |
 | 一份内置音源 | `tools/fetch-assets.sh`（`VVM_FILES`） | `0.vvm` 里 4 个角色共用同一套权重，删不掉 |
 | 单一合成器 + 单份词典 | `Engine` / `Installer` | 运行期内存不翻倍 |
 

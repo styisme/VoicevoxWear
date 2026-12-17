@@ -9,7 +9,7 @@ Offline text-to-speech for **Wear OS**. The text → speech path of the phone ap
 [![release](https://img.shields.io/github/v/release/styisme/VoicevoxWear?label=release)](https://github.com/styisme/VoicevoxWear/releases)
 [![license](https://img.shields.io/github/license/styisme/VoicevoxWear)](LICENSE)
 
-Latest: **0.4.0** (`versionCode 400`), `VOICEVOX-WEAR-0.4.0-arm64-v8a.apk`, 86 MiB.
+Latest: **0.5.0** (`versionCode 500`), `VOICEVOX-WEAR-0.5.0-arm64-v8a.apk`, 86 MiB.
 
 - **Speech only, no singing** — no `s0.vvm`, no score or pitch editing.
 - **Cross-lingual** — Chinese is converted to katakana by Mandarin syllables (27k character + 36k phrase readings), not by Japanese kanji reading.
@@ -34,7 +34,7 @@ Latest: **0.4.0** (`versionCode 400`), `VOICEVOX-WEAR-0.4.0-arm64-v8a.apk`, 86 M
 | Voice banks | 27 more banks downloadable from upstream releases; local `.vvm` import via SAF |
 | System TTS | Reports ja / zh / en; rate and pitch follow system settings |
 | Appearance | Dark mode (auto / light / dark), dynamic color (Android 12+), screen shape, chin padding |
-| Languages | System / 简体中文 / English / 日本語, applied by recreating activities |
+| Languages | System / 简体中文 / 繁體中文 / English / 日本語 / 한국어, applied by recreating activities |
 | Watch UX | Round-screen padding, wheel-scroll scaling, rotating-crown scrolling |
 
 ## Architecture in one picture
@@ -65,7 +65,7 @@ Full layering, threading, startup sequence, failure matrix and extension points:
 | [docs/DECISIONS.md](docs/DECISIONS.md) | ADRs (ARM64-only, style filtering bug, startup crash root cause, no Tile, no AndroidX…) |
 | [docs/DEVELOPMENT-CONSTRAINTS.md](docs/DEVELOPMENT-CONSTRAINTS.md) | Environment pitfalls, what verification can and cannot prove, hard constraints |
 | [docs/32bit.md](docs/32bit.md) | Why armeabi-v7a is impossible with these upstream artifacts |
-| [CHANGELOG.md](CHANGELOG.md) | 0.1.0 → 0.4.0 |
+| [CHANGELOG.md](CHANGELOG.md) | 0.1.0 → 0.5.0 |
 | [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) | Bundled components and their terms (`docs/licenses/` holds the originals) |
 | [LICENSE-SCOPE.md](LICENSE-SCOPE.md) | Which parts are MIT and which are not |
 | [AI_DISCLOSURE.md](AI_DISCLOSURE.md) | How much of the code is AI-generated, and what the human did |

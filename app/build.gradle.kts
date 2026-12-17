@@ -20,10 +20,10 @@ android {
         applicationId = "com.styisme.voicevoxwear"
         minSdk = 26
         targetSdk = 34
-        versionCode = 400
-        versionName = "0.4.0"
-        // 只保留三种界面语言，省掉库里其它语种的资源
-        resourceConfigurations += listOf("zh", "ja", "en")
+        versionCode = 500
+        versionName = "0.5.0"
+        // 只保留五种界面语言（简中 / 繁中 / 英 / 日 / 韩），省掉库里其它语种的资源
+        resourceConfigurations += listOf("zh", "zh-rTW", "ja", "en", "ko")
     }
 
     // 每个 ABI 一个包：arm64 与（可选的）armeabi-v7a 各自只带自己的 .so

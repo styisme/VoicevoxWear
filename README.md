@@ -14,7 +14,7 @@ VOICEVOX 的 **Wear OS 手表端离线语音合成**应用。从手机版 [Voice
 [![release](https://img.shields.io/github/v/release/styisme/VoicevoxWear?label=release)](https://github.com/styisme/VoicevoxWear/releases)
 [![license](https://img.shields.io/github/license/styisme/VoicevoxWear)](LICENSE)
 
-当前版本 **0.4.0**（`versionCode 400`），产物 `VOICEVOX-WEAR-0.4.0-arm64-v8a.apk`，86 MiB。
+当前版本 **0.5.0**（`versionCode 500`），产物 `VOICEVOX-WEAR-0.5.0-arm64-v8a.apk`，86 MiB。
 
 ## 现在能做什么
 
@@ -35,7 +35,7 @@ VOICEVOX 的 **Wear OS 手表端离线语音合成**应用。从手机版 [Voice
 | 系统 TTS | 上报 ja / zh / en 三种语言；语速、音高随系统设置联动 |
 | 最近说的 | 本地保存最近 12 条 |
 | 外观 | 深色模式（跟随系统/浅色/深色）、自动取色（Android 12+ 跟随壁纸）、屏幕形状（自动/圆形/方形）、下巴留白 |
-| 语言 | 跟随系统 / 简体中文 / English / 日本語，切换后整个应用即时重建 |
+| 语言 | 跟随系统 / 简体中文 / 繁體中文 / English / 日本語 / 한국어，切换后整个应用即时重建 |
 | 交互 | 圆屏双侧留白、滚动时子项缩放透视、旋转表冠滚动 |
 
 ## 架构一图
@@ -65,7 +65,7 @@ VOICEVOX 的 **Wear OS 手表端离线语音合成**应用。从手机版 [Voice
 | [docs/DECISIONS.md](docs/DECISIONS.md) | 决策记录（ADR）：ARM64-only、style 全展示与 `STREAMING_TALK` bug、闪退根因、跨语种单入口、不做唱歌 / 不做压体积、Tile 暂缓、闹钟方案、不引 AndroidX |
 | [docs/DEVELOPMENT-CONSTRAINTS.md](docs/DEVELOPMENT-CONSTRAINTS.md) | 环境坑、验证矩阵（能证明什么 / 不能证明什么）、硬约束清单、责任边界 |
 | [docs/32bit.md](docs/32bit.md) | 为什么做不出 armeabi-v7a |
-| [CHANGELOG.md](CHANGELOG.md) | 0.1.0 → 0.4.0 |
+| [CHANGELOG.md](CHANGELOG.md) | 0.1.0 → 0.5.0 |
 | [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) | 随包组件与条款（`docs/licenses/` 为原文） |
 | [LICENSE-SCOPE.md](LICENSE-SCOPE.md) | 哪些是 MIT、哪些不是 |
 | [AI_DISCLOSURE.md](AI_DISCLOSURE.md) | AI 参与范围与人的职责 |

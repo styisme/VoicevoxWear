@@ -5,6 +5,29 @@
 Versioning: semantic, `versionCode = major*10000 + minor*100 + patch` (0.4.0 → 400).
 Every tag has a GitHub Release with `VOICEVOX-WEAR-<version>-arm64-v8a.apk`.
 
+## 0.5.0 — 2026-12-17
+
+UI languages filled out to five, matching the docs and the wiki.
+
+**Added**
+
+- **繁體中文** and **한국어** in the UI: Settings → Language now has six entries (System / 简体中文 / 繁體中文 / English / 日本語 / 한국어)
+- New `values-zh-rTW` and `values-ko`: all 104 keys present in five languages, no entries falling back to English
+- `Locales` gains `TW` (`Locale.TRADITIONAL_CHINESE`) and `KO` (`Locale.KOREAN`); Application and Activities share the same `wrap()`, so foreground-service notification text follows too
+- `resourceConfigurations` widened to `[zh, zh-rTW, ja, en, ko]`; other locales still shipped by uikit stay stripped
+
+**Notes**
+
+- Traditional Chinese is machine-converted from Simplified with OpenCC (`s2twp`); terminology matches the wiki (設定 / 音源 / 說話)
+- Korean is hand-translated; proper nouns such as ずんだもん and VOICEVOX stay as-is
+- A device set to `zh-TW` or `ko` starts in that language right after install
+- Package size 86.4 MiB (+10 KB), `0.vvm` still packaged as `Stored`
+
+**Known limits**
+
+- Switching language still rebuilds the activity
+- The system TTS language report is unchanged (ja / zh / en) — voice banks are Japanese models only, so advertising Korean would make other apps send text this engine cannot read
+
 ## 0.4.0 — 2026-12-17
 
 Everything from the previous wishlist except "compress the APK further".

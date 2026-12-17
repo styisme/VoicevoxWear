@@ -7,6 +7,29 @@
 
 ---
 
+## 0.5.0 — 2026-12-17
+
+界面语言补齐到五种，和文档、Wiki 对齐。
+
+**新增**
+
+- 界面语言加入 **繁體中文** 与 **한국어**：设置 → 语言 共六项（跟随系统 / 简体中文 / 繁體中文 / English / 日本語 / 한국어）
+- 新增 `values-zh-rTW`、`values-ko`：104 个 key 五语齐平，没有回落到英文的条目
+- `Locales` 增加 `TW`（`Locale.TRADITIONAL_CHINESE`）与 `KO`（`Locale.KOREAN`）；Application 与 Activity 走同一套 `wrap()`，前台服务的通知文案同步切换
+- `resourceConfigurations` 扩到 `[zh, zh-rTW, ja, en, ko]`，uikit 自带的其它语种资源仍被裁掉
+
+**说明**
+
+- 繁体由 OpenCC（`s2twp`）从简体机械转换，术语与 Wiki 一致（設定 / 音源 / 說話）
+- 韩语为人工翻译；ずんだもん、VOICEVOX 等专名保留原文
+- 系统语言设为 `zh-TW` 或 `ko` 的机器，安装后默认就是对应语言
+- 包体 86.4 MiB（+10 KB），`0.vvm` 仍以 `Stored` 打包
+
+**已知限制**
+
+- 切换语言仍靠重建 Activity
+- 系统 TTS 的对外语言上报未改，仍是 ja / zh / en——音源只有日语模型，把韩语报给系统会让别的 App 派来读不了的内容
+
 ## 0.4.0 — 2026-12-17
 
 除「继续压体积」外，把上一版列出的功能全部落地。

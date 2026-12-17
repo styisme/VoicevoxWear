@@ -68,7 +68,7 @@
 
 - [x] `values` 는 중국어 간체(기본), `values-en`, `values-ja` 추가. 세 `strings.xml` 에 키를 함께 추가
 - [x] **영어 문구의 아포스트로피는 `\'` 로 쓸 것**. 아니면 AAPT 가 `Invalid unicode escape sequence` 를 냄
-- [x] `resourceConfigurations = [zh, ja, en]`. 언어를 추가하면 여기도 고쳐야 R8 이 리소스를 지우지 않음
+- [x] `resourceConfigurations = [zh, zh-rTW, ja, en, ko]`. 언어를 추가하면 여기도 고쳐야 R8 이 리소스를 지우지 않음
 - [x] 어두운 배경색은 `values-night` 에만. 수동으로 다크를 강제하면 리소스가 바뀌지 않으므로 `BaseActivity` 가 창 배경을 보정
 
 ### 애셋

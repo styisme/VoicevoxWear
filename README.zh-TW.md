@@ -14,7 +14,7 @@ VOICEVOX 的 **Wear OS 手錶端離線語音合成**應用。從手機版 [Voice
 [![release](https://img.shields.io/github/v/release/styisme/VoicevoxWear?label=release)](https://github.com/styisme/VoicevoxWear/releases)
 [![license](https://img.shields.io/github/license/styisme/VoicevoxWear)](LICENSE)
 
-當前版本 **0.4.0**（`versionCode 400`），產物 `VOICEVOX-WEAR-0.4.0-arm64-v8a.apk`，86 MiB。
+當前版本 **0.5.0**（`versionCode 500`），產物 `VOICEVOX-WEAR-0.5.0-arm64-v8a.apk`，86 MiB。
 
 ## 現在能做什麼
 
@@ -65,7 +65,7 @@ VOICEVOX 的 **Wear OS 手錶端離線語音合成**應用。從手機版 [Voice
 | [docs/DECISIONS.md](docs/DECISIONS.md) | 決策記錄（ADR）：ARM64-only、style 全展示與 `STREAMING_TALK` bug、閃退根因、跨語種單入口、不做唱歌 / 不做壓體積、Tile 暫緩、鬧鐘方案、不引 AndroidX |
 | [docs/DEVELOPMENT-CONSTRAINTS.md](docs/DEVELOPMENT-CONSTRAINTS.md) | 環境坑、驗證矩陣（能證明什麼 / 不能證明什麼）、硬約束清單、責任邊界 |
 | [docs/32bit.md](docs/32bit.md) | 為什麼做不出 armeabi-v7a |
-| [CHANGELOG.md](CHANGELOG.md) | 0.1.0 → 0.4.0 |
+| [CHANGELOG.md](CHANGELOG.md) | 0.1.0 → 0.5.0 |
 | [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) | 隨包元件與條款（`docs/licenses/` 為原文） |
 | [LICENSE-SCOPE.md](LICENSE-SCOPE.md) | 哪些是 MIT、哪些不是 |
 | [AI_DISCLOSURE.md](AI_DISCLOSURE.md) | AI 參與範圍與人的職責 |

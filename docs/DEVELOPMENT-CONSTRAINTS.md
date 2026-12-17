@@ -68,7 +68,7 @@
 
 - [x] `values` 是简体中文（默认），另有 `values-en`、`values-ja`；三份 `strings.xml` 要同步加 key
 - [x] **英文文案里的撇号必须写 `\'`**，否则 AAPT 报 `Invalid unicode escape sequence`
-- [x] `resourceConfigurations = [zh, ja, en]`，加语言要同步改，否则资源被 R8 裁掉
+- [x] `resourceConfigurations = [zh, zh-rTW, ja, en, ko]`，加语言要同步改，否则资源被 R8 裁掉
 - [x] 深色底色只在 `values-night`；用户手动强开深色时不会切资源，靠 `BaseActivity` 补窗口底色
 
 ### 资产

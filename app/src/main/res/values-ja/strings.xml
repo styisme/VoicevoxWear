@@ -30,8 +30,10 @@
     <string name="chin_padding_hint">下が平らな丸画面のための余白</string>
     <string name="language">言語</string>
     <string name="lang_system">システム</string>
+    <string name="lang_zh_tw">繁體中文</string>
     <string name="lang_zh">簡体字中国語</string>
     <string name="lang_en">English</string>
+    <string name="lang_ko">한국어</string>
     <string name="lang_ja">日本語</string>
     <string name="voicebank">音源管理</string>
     <string name="about">このアプリ</string>

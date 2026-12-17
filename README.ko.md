@@ -9,7 +9,7 @@ VOICEVOX 의 **Wear OS 오프라인 음성 합성** 앱. 휴대폰판 [VoicevoxA
 [![release](https://img.shields.io/github/v/release/styisme/VoicevoxWear?label=release)](https://github.com/styisme/VoicevoxWear/releases)
 [![license](https://img.shields.io/github/license/styisme/VoicevoxWear)](LICENSE)
 
-최신 **0.4.0** (`versionCode 400`), `VOICEVOX-WEAR-0.4.0-arm64-v8a.apk`, 86 MiB.
+최신 **0.5.0** (`versionCode 500`), `VOICEVOX-WEAR-0.5.0-arm64-v8a.apk`, 86 MiB.
 
 - **말하기만, 노래는 안 함** — `s0.vvm`(가창 모델)을 쓰지 않고, 악보·음높이 편집도 없습니다.
 - **교차 언어** — 중국어는 보통화 음절로 가타카나로 변환(단자 2.7만 + 어구 3.6만 읽기 표). 일본어 한자음 읽기가 아닙니다.
@@ -34,7 +34,7 @@ VOICEVOX 의 **Wear OS 오프라인 음성 합성** 앱. 휴대폰판 [VoicevoxA
 | 음원 관리 | 나머지 27 개 음원은 필요할 때 다운로드. 로컬 `.vvm` 은 SAF 로 가져오기 |
 | 시스템 TTS | ja / zh / en 보고. 속도·음높이는 시스템 설정을 따름 |
 | 외형 | 다크 모드(자동/라이트/다크), 동적 색상(Android 12+), 화면 모양, 턱 여백 |
-| 언어 | 시스템 / 简体中文 / English / 日本語. 전환 시 액티비티 재생성 |
+| 언어 | 시스템 / 简体中文 / 繁體中文 / English / 日本語 / 한국어. 전환 시 액티비티 재생성 |
 | 시계 조작 | 둥근 화면 좌우 여백, 스크롤 시 확대·축소, 크라운 회전 스크롤 |
 
 ## 구조 한 장
@@ -65,7 +65,7 @@ VOICEVOX 의 **Wear OS 오프라인 음성 합성** 앱. 휴대폰판 [VoicevoxA
 | [docs/DECISIONS.md](docs/DECISIONS.md) | ADR(ARM64 전용, style 필터 버그, 시작 크래시 원인, Tile 보류, AndroidX 미도입…) |
 | [docs/DEVELOPMENT-CONSTRAINTS.md](docs/DEVELOPMENT-CONSTRAINTS.md) | 환경 함정, 검증이 증명할 수 있는 것과 없는 것, 하드 제약 |
 | [docs/32bit.md](docs/32bit.md) | armeabi-v7a 를 만들 수 없는 이유 |
-| [CHANGELOG.md](CHANGELOG.md) | 0.1.0 → 0.4.0 |
+| [CHANGELOG.md](CHANGELOG.md) | 0.1.0 → 0.5.0 |
 | [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) | 동봉 구성 요소와 약관(원문은 `docs/licenses/`) |
 | [LICENSE-SCOPE.md](LICENSE-SCOPE.md) | MIT 인 부분과 아닌 부분 |
 | [AI_DISCLOSURE.md](AI_DISCLOSURE.md) | AI 가 작성한 범위와 사람이 맡은 범위 |

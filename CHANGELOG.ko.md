@@ -5,6 +5,29 @@
 버전 규칙: 시맨틱 버전, `versionCode = 주*10000 + 부*100 + 수`(0.4.0 → 400).
 각 태그에는 `VOICEVOX-WEAR-<version>-arm64-v8a.apk` 가 첨부된 GitHub Release 가 있습니다.
 
+## 0.5.0 — 2026-12-17
+
+UI 언어를 다섯 개로 맞춰 문서·Wiki 와 정렬했습니다.
+
+**추가**
+
+- UI 에 **繁體中文** 과 **한국어** 추가: 설정 → 언어 가 여섯 항목(시스템 / 简体中文 / 繁體中文 / English / 日本語 / 한국어)
+- `values-zh-rTW`, `values-ko` 신설. 104 개 key 가 다섯 언어에서 모두 채워졌고 영어로 되돌아가는 항목은 없습니다
+- `Locales` 에 `TW`(`Locale.TRADITIONAL_CHINESE`)와 `KO`(`Locale.KOREAN`) 추가. Application 과 Activity 가 같은 `wrap()` 을 쓰므로 포그라운드 서비스 알림 문구도 함께 바뀝니다
+- `resourceConfigurations` 를 `[zh, zh-rTW, ja, en, ko]` 로 확장. uikit 이 가진 다른 언어 리소스는 계속 잘라냅니다
+
+**참고**
+
+- 번체는 OpenCC(`s2twp`)로 간체에서 기계 변환했고 용어는 Wiki 와 맞췄습니다(設定 / 音源 / 說話)
+- 한국어는 직접 번역했습니다. ずんだもん, VOICEVOX 같은 고유명사는 원문 유지
+- 기기 언어가 `zh-TW` 또는 `ko` 이면 설치 직후부터 해당 언어로 표시됩니다
+- 패키지 86.4 MiB(+10 KB), `0.vvm` 은 여전히 `Stored`
+
+**알려진 한계**
+
+- 언어 전환은 여전히 Activity 재생성으로 처리합니다
+- 시스템 TTS 의 언어 보고는 ja / zh / en 그대로입니다. 음원이 일본어 모델뿐이라 한국어를 보고하면 다른 앱이 읽을 수 없는 텍스트를 보냅니다
+
 ## 0.4.0 — 2026-12-17
 
 지난 요구 목록에서 「추가 용량 감축」을 뺀 전부를 구현.

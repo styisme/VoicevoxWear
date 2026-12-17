@@ -12,7 +12,7 @@ import java.util.Locale
 /**
  * 所有页面的公共基类，只做两件事：
  *
- * 1. **语言**：`UikitConfig.getAppLang()` 存着用户选的语言（system / zh / ja / en），
+ * 1. **语言**：`UikitConfig.getAppLang()` 存着用户选的语言（system / zh / zh-TW / ja / en / ko），
  *    在 [attachBaseContext] 里换一个 Configuration 交给 Activity，资源和 `getString`
  *    就都按这门语言走。Application 里同样换一次，Service 里的通知文案才不会跑偏。
  * 2. **深浅色**：主题里只有 `values-night` 那套「跟随系统」的底色，
@@ -41,8 +41,10 @@ object Locales {
 
     const val SYSTEM = "system"
     const val ZH = "zh"
+    const val TW = "zh-TW"
     const val EN = "en"
     const val JA = "ja"
+    const val KO = "ko"
 
     fun wrap(base: Context): Context {
         val locale = localeOf(UikitConfig.getAppLang(base)) ?: return base
@@ -54,7 +56,9 @@ object Locales {
 
     fun localeOf(lang: String?): Locale? = when (lang) {
         ZH -> Locale.SIMPLIFIED_CHINESE
+        TW -> Locale.TRADITIONAL_CHINESE
         JA -> Locale.JAPANESE
+        KO -> Locale.KOREAN
         EN -> Locale.US
         else -> null
     }

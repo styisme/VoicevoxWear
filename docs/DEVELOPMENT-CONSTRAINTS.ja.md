@@ -68,7 +68,7 @@
 
 - [x] `values` は簡体中文（既定）、他に `values-en`、`values-ja`。3 つの `strings.xml` に同時にキーを追加
 - [x] **英語文案のアポストロフィは `\'` と書く**。そうしないと AAPT が `Invalid unicode escape sequence` を出す
-- [x] `resourceConfigurations = [zh, ja, en]`。言語追加時はここも更新しないと R8 がリソースを削る
+- [x] `resourceConfigurations = [zh, zh-rTW, ja, en, ko]`。言語追加時はここも更新しないと R8 がリソースを削る
 - [x] 暗い背景色は `values-night` のみ。手動でダークを強制した場合はリソースが切り替わらないため、`BaseActivity` がウィンドウ背景を補う
 
 ### アセット
