@@ -1,6 +1,6 @@
 # 许可范围
 
-**简体中文**
+**简体中文** · [繁體中文](LICENSE-SCOPE.zh-TW.md) · [English](LICENSE-SCOPE.en.md) · [日本語](LICENSE-SCOPE.ja.md) · [한국어](LICENSE-SCOPE.ko.md)
 
 本仓库里不同成分适用不同条款，不能一句「MIT」概括。逐项看：
 

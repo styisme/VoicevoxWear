@@ -1,6 +1,6 @@
 # 参与开发
 
-**简体中文**
+**简体中文** · [繁體中文](CONTRIBUTING.zh-TW.md) · [English](CONTRIBUTING.en.md) · [日本語](CONTRIBUTING.ja.md) · [한국어](CONTRIBUTING.ko.md)
 
 单人维护的小仓库，但流程写清楚，别人（或未来的自己）接手时不用重新猜。
 

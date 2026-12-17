@@ -1,6 +1,6 @@
 # AI 参与声明
 
-**简体中文**
+**简体中文** · [繁體中文](AI_DISCLOSURE.zh-TW.md) · [English](AI_DISCLOSURE.en.md) · [日本語](AI_DISCLOSURE.ja.md) · [한국어](AI_DISCLOSURE.ko.md)
 
 > 最后更新：2026-12-17（版本 0.4.0）。参与范围或风险发生实质变化时同步更新本文件。
 > 环境与验证边界：[docs/DEVELOPMENT-CONSTRAINTS.md](docs/DEVELOPMENT-CONSTRAINTS.md)｜架构：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)

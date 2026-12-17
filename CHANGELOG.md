@@ -1,6 +1,6 @@
 # 更新日志
 
-**简体中文**
+**简体中文** · [繁體中文](CHANGELOG.zh-TW.md) · [English](CHANGELOG.en.md) · [日本語](CHANGELOG.ja.md) · [한국어](CHANGELOG.ko.md)
 
 版本号规则：语义化版本，`versionCode = 主*10000 + 次*100 + 修订`（0.4.0 → 400）。
 每个 tag 对应一个 GitHub Release，产物为 `VOICEVOX-WEAR-<version>-arm64-v8a.apk`。
