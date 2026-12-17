@@ -2,6 +2,8 @@
 
 **English** · [简体中文](README.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
+📖 Step-by-step guides live in the [Wiki](https://github.com/styisme/VoicevoxWear/wiki): install, usage, voices, settings, build, FAQ — in Chinese, English, Japanese and Korean.
+
 Offline text-to-speech for **Wear OS**. The text → speech path of the phone app [VoicevoxAndroid](https://github.com/styisme/VoicevoxAndroid) re-ported to a round watch screen; the UI is built on [wear-uikit](https://github.com/styisme/wear-uikit).
 
 [![release](https://img.shields.io/github/v/release/styisme/VoicevoxWear?label=release)](https://github.com/styisme/VoicevoxWear/releases)

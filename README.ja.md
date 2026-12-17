@@ -2,6 +2,8 @@
 
 **日本語** · [简体中文](README.md) · [繁體中文](README.zh-TW.md) · [English](README.en.md) · [한국어](README.ko.md)
 
+📖 手順書は [Wiki](https://github.com/styisme/VoicevoxWear/wiki) にあります：インストール、使い方、音源、設定、ビルド、FAQ。中国語・英語・日本語・韓国語の 5 言語。
+
 VOICEVOX の **Wear OS 向けオフライン音声合成**アプリ。スマホ版 [VoicevoxAndroid](https://github.com/styisme/VoicevoxAndroid) の「文字 → 音声」の経路を丸い時計画面へ移植したもので、UI は自作の [wear-uikit](https://github.com/styisme/wear-uikit) の上に載っています。
 
 [![release](https://img.shields.io/github/v/release/styisme/VoicevoxWear?label=release)](https://github.com/styisme/VoicevoxWear/releases)

@@ -2,6 +2,8 @@
 
 **한국어** · [简体中文](README.md) · [繁體中文](README.zh-TW.md) · [English](README.en.md) · [日本語](README.ja.md)
 
+📖 사용 안내는 [Wiki](https://github.com/styisme/VoicevoxWear/wiki) 에 있습니다: 설치, 사용, 음원, 설정, 빌드, FAQ — 중/영/일/한 5 개 언어.
+
 VOICEVOX 의 **Wear OS 오프라인 음성 합성** 앱. 휴대폰판 [VoicevoxAndroid](https://github.com/styisme/VoicevoxAndroid) 의 「텍스트 → 음성」 경로를 둥근 시계 화면으로 옮긴 것이며, UI 는 직접 만든 [wear-uikit](https://github.com/styisme/wear-uikit) 위에 올라가 있습니다.
 
 [![release](https://img.shields.io/github/v/release/styisme/VoicevoxWear?label=release)](https://github.com/styisme/VoicevoxWear/releases)

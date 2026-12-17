@@ -2,6 +2,8 @@
 
 **繁體中文** · [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
+📖 上手文件在 [Wiki](https://github.com/styisme/VoicevoxWear/wiki)：安裝、使用、音源、設定、建置、常見問題，簡中 / 繁中 / English / 日本語 / 한국어 五語。
+
 VOICEVOX 的 **Wear OS 手錶端離線語音合成**應用。從手機版 [VoicevoxAndroid](https://github.com/styisme/VoicevoxAndroid) 把「文字 → 語音」這一條鏈路重新移植到圓屏手錶上，介面站在自己的手錶 UI 庫 [wear-uikit](https://github.com/styisme/wear-uikit) 上。
 
 - **只說話，不唱歌**：不走 `s0.vvm`（歌聲庫），不做樂譜/音高編輯。
